@@ -32,6 +32,9 @@ package pulls in USBGuard and its D-Bus bridge.
     sudo pacman -U ./usbguard-gui-0.2.1-1-x86_64.pkg.tar.zst
     ```
 
+    Or build the community [AUR package](https://aur.archlinux.org/packages/usbguard-gui),
+    maintained by Rafael Dominiquini.
+
 === "Flatpak"
 
     ```bash

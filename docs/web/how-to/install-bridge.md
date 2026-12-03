@@ -18,14 +18,16 @@ Where the bridge lives depends on the distribution:
 
 ## If it is not running
 
+!!! danger "Starting the bridge starts the daemon"
+    The bridge's service requires `usbguard.service`, so enabling it also starts the daemon. If
+    the daemon has never run, generate a policy first, as in the
+    [Quickstart](../tutorials/quickstart.md#2-start-usbguard-safely): a daemon started with an
+    empty policy blocks every USB device, keyboard included. Arch, for example, ships an empty
+    `rules.conf`.
+
 ```bash
 sudo systemctl enable --now usbguard-dbus.service
 ```
-
-If `--diagnose` also reports that `usbguard.service` is not active, the daemon itself is stopped.
-Before starting it for the first time, read the warning in the
-[Quickstart](../tutorials/quickstart.md#2-start-usbguard-safely): a daemon started with an empty
-policy blocks every USB device, keyboard included.
 
 ## Check
 

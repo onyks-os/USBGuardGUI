@@ -251,14 +251,14 @@ passing tests are evidence, not a guarantee that no defects remain.
 
 New features require a concrete use case and a separately agreed scope; the agreed
 ones are listed under *Planned milestones*. Additional
-languages, AUR and the upstream API proposal below remain optional ideas, not
+languages and the upstream API proposal below remain optional ideas, not
 unfinished requirements for this release.
 
 ### Approved product milestones (2026-10-25)
 
 The following work was approved in priority order and is included in the 0.2.0
 release after passing its acceptance checks. Further languages
-and AUR publication remain deferred; they are not prerequisites for these milestones.
+remain deferred; they are not prerequisites for these milestones.
 
 | Priority | Milestone | Scope and acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
@@ -298,7 +298,7 @@ Not adopted from that project, deliberately:
 | **D-Bus dependency migration** | Implemented: zbus 6.1 with Rust 1.89 in the application, CI and pinned builder. The fixed SNI/menu interfaces run directly on zbus, replacing ksni and the deprecated stack; wire, watcher-restart and GTK regression tests pass. See DEPENDENCIES.md. |
 | **Clean-install verification** | Complete for the four reference guests: native package installation, real daemon/Polkit/PAM, denial/cancellation/success and restart/reconnection; receipts are linked from docs/testing.md. |
 | **Translations** | French shipped in 0.2.0 and Brazilian Portuguese in 0.2.1. Open issues invite Spanish, Russian, Chinese, German, and Japanese; [docs/translating.md](docs/translating.md) explains how. |
-| **Arch User Repository** | A `usbguard-gui` package, when AUR registrations reopen. |
+| **Arch User Repository** | Available: the community [`usbguard-gui`](https://aur.archlinux.org/packages/usbguard-gui) package, maintained by Rafael Dominiquini since 2026-12-03. Our `packaging/arch/PKGBUILD` adopted its more precise dependency list. |
 
 One upstream contribution is worth more than any of them: proposing
 `removeRuleIfMatches(id, expected_text)` to USBGuard would eliminate the rule-removal race at its

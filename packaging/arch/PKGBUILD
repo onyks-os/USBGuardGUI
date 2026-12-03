@@ -1,9 +1,15 @@
 # Maintainer: onyks <github.tgwp7@aleeas.com>
 #
 # Arch Linux package for USBGuard GUI. Arch ships the USBGuard D-Bus bridge
-# inside the `usbguard` package, but does not enable its service: after
-# installing, `sudo systemctl enable --now usbguard.service usbguard-dbus.service`
-# (usbguard-gui --diagnose says so if it is needed).
+# inside the `usbguard` package, but does not enable it. Starting the bridge also
+# starts the daemon, and Arch's rules.conf is empty, which blocks every USB device,
+# keyboard included. Generate a policy first, then enable both services:
+#   sudo sh -c 'umask 077; usbguard generate-policy > /etc/usbguard/rules.conf'
+#   sudo systemctl enable --now usbguard.service usbguard-dbus.service
+# (usbguard-gui --diagnose says when this is needed).
+#
+# A community package is on the AUR (https://aur.archlinux.org/packages/usbguard-gui),
+# maintained by Rafael Dominiquini; its dependency list was the more precise one.
 #
 # Build from a clone:  makepkg -si   (in this directory)
 
@@ -14,7 +20,7 @@ pkgdesc='Desktop interface for USBGuard: see and control which USB devices may c
 arch=('x86_64' 'aarch64')
 url='https://github.com/onyks-os/USBGuardGUI'
 license=('MIT')
-depends=('gtk4' 'libadwaita' 'usbguard' 'glib2' 'gcc-libs' 'glibc')
+depends=('gtk4' 'libadwaita' 'pango' 'glib2' 'dconf' 'hicolor-icon-theme' 'usbguard' 'libgcc' 'glibc')
 optdepends=('polkit: authorization prompts for changes')
 makedepends=('cargo' 'gettext')
 options=('!lto')
