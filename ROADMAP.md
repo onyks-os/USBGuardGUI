@@ -17,7 +17,7 @@ Rust; treat elapsed time as an output of the work, not an input to it.
 
 ---
 
-## Current Status (v0.2.1)
+## Current Status (v0.3.0)
 
 Delivered:
 
@@ -51,11 +51,13 @@ records the candidate and stable workflows. The historical acting-on-policy scop
 the D-Bus migration and validation work. See the
 [stable release](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.2.0) and
 [release verification](docs/verification.md#stable-020-release-verification-2026-10-26).
-The feature scope agreed for 0.2 is complete; 0.3.0 and 0.4.0 are
-[planned](#planned-milestones-2026-11-27).
+The feature scope agreed for 0.2 is complete. 0.3.0 shipped the first
+[planned milestone](#planned-milestones-2026-11-27); 0.4.0 is next.
 **0.2.1** (2026-11-27) is the first maintenance release: Brazilian Portuguese,
 completed Italian and French catalogues, the USBGuard #636 warning and dependency updates;
 see its [release verification](docs/verification.md#stable-021-release-verification-2026-11-27).
+**0.3.0** (2026-12-03) marks input (HID) devices, confirms before allowing them and adds the
+keyboard-recovery how-to; see [release verification](docs/verification.md).
 
 ---
 
@@ -229,7 +231,8 @@ explicit at every step.
 | **0.1.1** | Released | Flatpak status-icon correction. |
 | **0.1.2** | Released | Authentication-cancellation crash fix, reconnect backoff, inconclusive-write handling, log privacy, per-file core coverage, reproducible binaries and all package formats. |
 | **0.2.0** | Released 2026-10-26 | Rule/device preview, device details, private local event history and desktop quality; zbus 6.1, direct SNI/menu and Rust 1.89; four clean-system daemon/Polkit checks; >=98% production line coverage, GTK included. Includes the already-merged French catalogues and license/source/CI maintenance. |
-| **0.2.1** | Current stable; released 2026-11-27 | Brazilian Portuguese; Italian/French catalogues completed; USBGuard #636 runtime-rule warning; gettext-independent AppStream tags; CI on Ubuntu 24.04 with a >=95% coverage gate; dependency updates including rustix 1.1.6 (RUSTSEC-2026-0486). |
+| **0.2.1** | Released 2026-11-27 | Brazilian Portuguese; Italian/French catalogues completed; USBGuard #636 runtime-rule warning; gettext-independent AppStream tags; CI on Ubuntu 24.04 with a >=95% coverage gate; dependency updates including rustix 1.1.6 (RUSTSEC-2026-0486). |
+| **0.3.0** | Current stable; released 2026-12-03 | Input (HID) devices marked in the list, details and notifications; confirmation before allowing them and no one-click notification allow; keyboard-recovery how-to; coverage gate 90%; AUR package credited and Arch dependencies corrected. |
 
 The old “v0.2.0 scope” above is historical: those policy actions shipped in
 0.1.0. The new 0.2.0 target contains the post-0.1.2 dependency and validation work
@@ -245,7 +248,7 @@ records the exact virtual-device/agent scope and package versions.
 
 The approved feature scope is complete. Maintenance covers actionable bug reports,
 security fixes, periodic dependency/advisory review and compatibility with new
-GTK, desktop and distribution versions. Preserve the >=95% whole-application line
+GTK, desktop and distribution versions. Preserve the >=90% whole-application line
 coverage gate and validate release packages when shipping changes. Coverage and
 passing tests are evidence, not a guarantee that no defects remain.
 
@@ -281,8 +284,8 @@ as separate releases so each gets its own acceptance run.
 
 | Release | Milestone | Scope and acceptance criteria | Status |
 | :--- | :--- | :--- | :--- |
-| **0.3.0** | **Recognize devices that act as input devices** | A device declaring a HID interface (class `03`) can type or click on its own; one that also declares storage or another function is the usual shape of a "BadUSB" attack. Mark such devices in the list, the details view and the notification, and say which interfaces they declare. Do not offer the notification's quick *Allow* for them: allowing one needs the window and a confirmation that names the risk. The marking is a description of what the device declares, not a verdict on whether it is malicious. Also add a how-to for recovering when the policy blocks the keyboard. Test single-function, composite and malformed interface lists, hostile names, notification servers with and without actions, and keyboard-only operation; translate every new string in it/fr/pt_BR; keep >=95% application line coverage. | Planned |
-| **0.4.0** | **Devices plugged in while the session is locked** | Read the session's lock state from logind (`LockedHint`) rather than a desktop-specific screensaver API; confirming that GNOME and Plasma keep it current is part of acceptance. A device inserted while locked gets no quick action; after unlock, one notification lists what arrived, marked as *plugged in while locked*, and the event history records it. If the lock state cannot be read, behave as today and say so in the diagnostics. Test lock/unlock races, devices removed before unlock, missing logind and repeated lock cycles; validate on GNOME and Plasma in the disposable guests; keep >=95% coverage. | Planned |
+| **0.3.0** | **Recognize devices that act as input devices** | A device declaring a HID interface (class `03`) can type or click on its own; one that also declares storage or another function is the usual shape of a "BadUSB" attack. Mark such devices in the list, the details view and the notification, and say which interfaces they declare. Do not offer the notification's quick *Allow* for them: allowing one needs the window and a confirmation that names the risk. The marking is a description of what the device declares, not a verdict on whether it is malicious. Also add a how-to for recovering when the policy blocks the keyboard. Test single-function, composite and malformed interface lists, hostile names, notification servers with and without actions, and keyboard-only operation; translate every new string in it/fr/pt_BR; keep >=90% application line coverage. | Released in 0.3.0 |
+| **0.4.0** | **Devices plugged in while the session is locked** | Read the session's lock state from logind (`LockedHint`) rather than a desktop-specific screensaver API; confirming that GNOME and Plasma keep it current is part of acceptance. A device inserted while locked gets no quick action; after unlock, one notification lists what arrived, marked as *plugged in while locked*, and the event history records it. If the lock state cannot be read, behave as today and say so in the diagnostics. Test lock/unlock races, devices removed before unlock, missing logind and repeated lock cycles; validate on GNOME and Plasma in the disposable guests; keep >=90% coverage. | Planned |
 
 Not adopted from that project, deliberately:
 

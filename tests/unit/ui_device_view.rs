@@ -186,6 +186,24 @@ pub(in crate::ui) fn exercise() {
     assert!(detail_text.contains("State reported by USBGuard: Allowed"));
     assert!(detail_text.contains("Physical port path: 2-3.1"));
     assert!(detail_text.contains("08:06:50, 03:01:01"));
+    assert!(detail_text.contains("Input device: It declares a keyboard"));
+    assert!(detail_text.contains("common form of attack"));
+    let markers: Vec<gtk::Image> = widgets::<gtk::Image>(&view.root)
+        .into_iter()
+        .filter(|image| image.icon_name().as_deref() == Some("input-keyboard-symbolic"))
+        .collect();
+    assert_eq!(
+        markers.iter().filter(|image| image.is_visible()).count(),
+        1,
+        "only the device declaring HID is marked"
+    );
+    assert!(
+        markers
+            .iter()
+            .find(|image| image.is_visible())
+            .and_then(WidgetExt::tooltip_text)
+            .is_some_and(|tip| tip.contains("type or click"))
+    );
     assert!(detail_text.contains("<b>Visible & USB</b>"));
     assert!(!detail_label.uses_markup());
     assert!(detail_text.contains("Not provided in the listDevices response."));

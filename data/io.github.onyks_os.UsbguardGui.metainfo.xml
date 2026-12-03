@@ -140,6 +140,28 @@
   </branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-12-03" type="stable">
+      <description>
+        <p>Recognizes devices that act as a keyboard or mouse.</p>
+        <p xml:lang="pt_BR">Reconhece dispositivos que agem como teclado ou mouse.</p>
+        <p xml:lang="it">Riconosce i dispositivi che agiscono come tastiera o mouse.</p>
+        <p xml:lang="fr">Reconnaît les périphériques qui agissent comme un clavier ou une souris.</p>
+        <ul>
+          <li>Mark devices that declare a keyboard, mouse or other input interface, and explain what they declare</li>
+          <li xml:lang="pt_BR">Marca dispositivos que declaram uma interface de teclado, mouse ou outro dispositivo de entrada e explica o que declaram</li>
+          <li xml:lang="it">Contrassegnare i dispositivi che dichiarano un'interfaccia di tastiera, mouse o altro input, spiegando cosa dichiarano</li>
+          <li xml:lang="fr">Signaler les périphériques qui déclarent une interface de clavier, de souris ou d’un autre périphérique d’entrée, et expliquer ce qu’ils déclarent</li>
+          <li>Ask for confirmation before allowing such a device; its notification has no one-click allow</li>
+          <li xml:lang="pt_BR">Pede confirmação antes de permitir esse tipo de dispositivo; sua notificação não oferece permissão com um clique</li>
+          <li xml:lang="it">Chiedere conferma prima di consentire un dispositivo di questo tipo; la sua notifica non offre il consenso con un clic</li>
+          <li xml:lang="fr">Demander confirmation avant d’autoriser un tel périphérique ; sa notification n’offre pas d’autorisation en un clic</li>
+          <li>New guide for recovering when USBGuard blocks the keyboard</li>
+          <li xml:lang="pt_BR">Novo guia para recuperar o acesso quando o USBGuard bloqueia o teclado</li>
+          <li xml:lang="it">Nuova guida per il recupero quando USBGuard blocca la tastiera</li>
+          <li xml:lang="fr">Nouveau guide pour récupérer l’accès quand USBGuard bloque le clavier</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-11-27" type="stable">
       <description>
         <p>Brazilian Portuguese translation and corrections.</p>

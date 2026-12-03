@@ -3,7 +3,8 @@
 When a device that is not authorized is plugged in, USBGuardGUI announces it — as a toast if the
 window is in front, otherwise as a desktop notification with an **Allow for this session** button.
 The button re-checks that the device is still the one announced before acting, since USBGuard
-reuses device numbers.
+reuses device numbers. A device that declares a keyboard or mouse interface gets no button: open the
+device list and confirm there (see [devices that act as a keyboard or mouse](device-actions.md#devices-that-act-as-a-keyboard-or-mouse)).
 
 To keep announcing after the window is closed: **Main menu → Preferences**, and turn on:
 

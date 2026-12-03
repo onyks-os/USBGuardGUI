@@ -64,10 +64,10 @@ case.
 
 ## Project status
 
-[**0.2.1 is released**](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.2.1).
-The 0.2 feature roadmap is complete. Planned next: marking devices that act as
-keyboards or mice (0.3.0) and handling devices plugged in while the screen is locked
-(0.4.0). Bug fixes, security and dependency updates continue alongside.
+[**0.3.0 is released**](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.3.0): devices that
+act as a keyboard or mouse are marked, and allowing one asks for confirmation. Planned next:
+handling devices plugged in while the screen is locked (0.4.0). Bug fixes, security and
+dependency updates continue alongside.
 See the [roadmap](ROADMAP.md) and [release verification](docs/verification.md).
 
 ## Features
@@ -113,12 +113,12 @@ See the [roadmap](ROADMAP.md) and [release verification](docs/verification.md).
 Download the package for your distribution from the
 [latest release](https://github.com/onyks-os/USBGuardGUI/releases/latest) and install it:
 
-* **Debian / Ubuntu**: `sudo apt install ./usbguard-gui_0.2.1-1_amd64.deb`
-* **Fedora / RHEL**: `sudo dnf install ./usbguard-gui-0.2.1-1.x86_64.rpm`
-* **Arch Linux**: `sudo pacman -U ./usbguard-gui-0.2.1-1-x86_64.pkg.tar.zst`, or from a clone,
+* **Debian / Ubuntu**: `sudo apt install ./usbguard-gui_0.3.0-1_amd64.deb`
+* **Fedora / RHEL**: `sudo dnf install ./usbguard-gui-0.3.0-1.x86_64.rpm`
+* **Arch Linux**: `sudo pacman -U ./usbguard-gui-0.3.0-1-x86_64.pkg.tar.zst`, or from a clone,
   `cd packaging/arch && makepkg -si`. A community package is also on the
   [AUR](https://aur.archlinux.org/packages/usbguard-gui), maintained by Rafael Dominiquini — thank you!
-* **Any distribution, as a Flatpak**: `flatpak install --user ./usbguard-gui-0.2.1.flatpak`. USBGuard
+* **Any distribution, as a Flatpak**: `flatpak install --user ./usbguard-gui-0.3.0.flatpak`. USBGuard
   itself must still come from your distribution: the Flatpak only talks to it over D-Bus.
 * **With Cargo**: `cargo install usbguard-gui` (needs the GTK development packages listed under
   [From source](#2-from-source)).

@@ -94,11 +94,20 @@ impl Notifier {
         };
         let notification = if let [only] = devices {
             let n = gio::Notification::new(&gettext("USB device blocked"));
+            let input = only.attrs.declares_input();
             n.set_body(Some(&fill(
-                &gettext("“{device}” was plugged in and is not authorized."),
+                &if input {
+                    gettext(
+                        "“{device}” was plugged in and is not authorized. It declares a keyboard, \
+                         mouse or other input interface; open the device list to decide.",
+                    )
+                } else {
+                    gettext("“{device}” was plugged in and is not authorized.")
+                },
                 &[("device", &display_name(only))],
             )));
-            if self.actions.get() != Some(false) {
+            // No one-click allow for a device that could type on its own.
+            if !input && self.actions.get() != Some(false) {
                 n.add_button_with_target_value(
                     &gettext("Allow for this session"),
                     "app.allow-device",

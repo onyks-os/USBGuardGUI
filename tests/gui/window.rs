@@ -351,6 +351,41 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
     window.0.notifier.announce(std::slice::from_ref(&dev));
     window.allow_from_notification(dev.id);
     complete(&window, &rx);
+    // Allowing an input device always asks first, from the list or a notification.
+    let hid_rule =
+        "block id 1234:0042 name \"Stick\" hash \"hid=\" with-interface { 08:06:50 03:01:01 }";
+    let hid = parse_device(DeviceId::new(42), hid_rule.into());
+    let shown_before = window.0.state.borrow().devices.sorted();
+    let backend_before = std::mem::replace(
+        &mut backend.state.lock().unwrap().devices,
+        vec![(42, hid_rule.into())],
+    );
+    window.apply(UiEvent::DeviceSnapshot(vec![hid.clone()]));
+    window.on_device_action(DeviceAction::Apply(
+        hid.id,
+        DevicePolicy::Allow,
+        Persistence::Permanent,
+    ));
+    respond(&window, "cancel");
+    assert!(
+        window.0.state.borrow().ops.is_empty(),
+        "cancel changes nothing"
+    );
+    window.0.window.set_visible(false);
+    window.0.notifier.announce(std::slice::from_ref(&hid));
+    window.allow_from_notification(hid.id);
+    assert!(
+        window.0.window.is_visible(),
+        "the list opens to show the question"
+    );
+    assert!(
+        window.0.state.borrow().ops.is_empty(),
+        "nothing before the answer"
+    );
+    respond(&window, "yes");
+    complete(&window, &rx);
+    backend.state.lock().unwrap().devices = backend_before;
+    window.apply(UiEvent::DeviceSnapshot(shown_before));
     window.show_devices();
     pump();
     for action in ["preferences", "about"] {

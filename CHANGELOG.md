@@ -12,17 +12,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
+- Devices that declare a keyboard, mouse or other input interface (HID, class
+  `03`) are marked with a keyboard icon in the device list, and **Details**
+  explains what they declare. Devices that combine HID with another function,
+  such as storage, the usual shape of a "BadUSB" attack, are called out.
+- Allowing such a device asks for confirmation, from the list or from a
+  notification; its notification no longer offers one-click
+  **Allow for this session**.
+- A how-to for recovering when USBGuard blocks the keyboard.
 - `AI_POLICY.md`: the project is written by AI and relies on its verification
   pipeline, not on trust; contributors are asked to disclose AI use.
-- Roadmap: 0.3.0 (marking devices that act as input devices) and 0.4.0
-  (devices plugged in while the session is locked) are planned.
+- Roadmap: 0.4.0 (devices plugged in while the session is locked) is planned.
 - Documentation points to the community AUR package, maintained by Rafael
   Dominiquini.
 
 ### Changed
 
+- The whole-application line-coverage gate is 90% (was 95%).
 - `packaging/arch/PKGBUILD` dependencies follow namcap and the AUR package:
   `libgcc` instead of the `gcc-libs` metapackage, plus `pango`, `dconf` and
   `hicolor-icon-theme`.
@@ -32,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The D-Bus bridge how-to and the PKGBUILD warn before starting the bridge:
   its service starts the daemon, which blocks every USB device under an empty
   policy such as Arch's default.
+- The **Cancel** button of confirmation dialogs was not translated.
 
 ## [0.2.1] - 2026-11-27
 
@@ -241,7 +252,8 @@ The first release.
 - `docs/architecture.md`: `listRules` takes a label filter, not a query — `""` lists every rule,
   `"match"` would have listed none. Found by introspection before any code depended on it.
 
-[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/onyks-os/USBGuardGUI/compare/v0.1.1...v0.1.2

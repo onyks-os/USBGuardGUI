@@ -91,15 +91,15 @@ This site follows the [Diátaxis](https://diataxis.fr/) framework:
 
 ## Project Status
 
-The current version is **0.2.1**. Packages for Debian and Ubuntu, Fedora, and Arch, and a Flatpak
+The current version is **0.3.0**. Packages for Debian and Ubuntu, Fedora, and Arch, and a Flatpak
 bundle, are on the [releases page](https://github.com/onyks-os/USBGuardGUI/releases/latest); the
 [quickstart](tutorials/quickstart.md#1-install) shows how to install them. See the
 [changelog](release-notes/changelog.md) and the
 [roadmap](https://github.com/onyks-os/USBGuardGUI/blob/main/ROADMAP.md).
 
-The 0.2 feature roadmap is complete. Planned next: marking devices that act as
-keyboards or mice (0.3.0) and handling devices plugged in while the screen is
-locked (0.4.0). Bug fixes, security/dependency updates and compatibility continue.
+0.3.0 marks devices that act as a keyboard or mouse and asks before allowing them. Planned
+next: handling devices plugged in while the screen is locked (0.4.0). Bug fixes,
+security/dependency updates and compatibility continue.
 
 USBGuardGUI is written entirely by AI under a human maintainer's direction, and relies
 on a verification pipeline rather than on trust; see the

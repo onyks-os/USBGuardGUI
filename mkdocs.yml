@@ -88,6 +88,7 @@ nav:
       - Install the D-Bus bridge: how-to/install-bridge.md
       - Read a diagnostic result: how-to/diagnose.md
       - Allow or block a device: how-to/device-actions.md
+      - Recover a blocked keyboard: how-to/recover-keyboard.md
       - Add and remove rules: how-to/rules.md
       - Change policy with your own password: how-to/polkit-rule.md
       - Background mode and notifications: how-to/background.md

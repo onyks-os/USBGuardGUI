@@ -76,3 +76,27 @@ fn malformed_typed_attributes_are_ignored_and_interface_updates_replace() {
     let d = Device::from_parsed(DeviceId::new(1), "match".into(), Ok(&rule));
     assert_eq!(d.target, Target::Other(u32::MAX));
 }
+
+#[test]
+fn input_devices_are_recognized_by_their_declared_interfaces() {
+    let attrs = |interfaces: &str| {
+        let mut m = HashMap::new();
+        m.insert("with-interface".into(), interfaces.into());
+        DeviceAttributes::from_signal_map(&m)
+    };
+    // (interfaces, declares input, input together with another function)
+    for (interfaces, input, mixed) in [
+        ("", false, false),
+        ("08:06:50", false, false),
+        ("03:01:01", true, false),
+        ("{ 03:01:01 03:01:02 03:00:00 }", true, false),
+        ("{ 08:06:50 03:01:01 }", true, true),
+        ("{ 03:*:* 0e:01:00 }", true, true),
+        ("{ 03:01 xx 08:06:50 }", false, false),
+    ] {
+        let a = attrs(interfaces);
+        assert_eq!(a.declares_input(), input, "{interfaces}");
+        assert_eq!(a.input_with_other_functions(), mixed, "{interfaces}");
+    }
+    assert!(!DeviceAttributes::default().declares_input());
+}

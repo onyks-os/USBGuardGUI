@@ -7,6 +7,9 @@ use super::ids::{DeviceId, InterfaceType, UsbId};
 use super::rule::{AttributeName, AttributeValue, Rule, RuleTarget};
 use super::target::Target;
 
+/// USB interface class of keyboards, mice and other human interface devices.
+const HID_CLASS: u8 = 0x03;
+
 /// Every field optional: a missing attribute is normal, not an error (§6.2).
 ///
 /// Strings here are already converted for display (lossily, if the device
@@ -89,6 +92,20 @@ impl DeviceAttributes {
                 .unwrap_or_default(),
             with_connect_type: get("with-connect-type"),
         }
+    }
+
+    /// Whether the device declares a HID interface (class `03`): once allowed it
+    /// can type or point by itself. A description of what it declares, not a verdict.
+    #[must_use]
+    pub fn declares_input(&self) -> bool {
+        self.with_interface.iter().any(|i| i.class() == HID_CLASS)
+    }
+
+    /// Whether it declares HID together with another function, such as storage:
+    /// the usual shape of a "BadUSB" device.
+    #[must_use]
+    pub fn input_with_other_functions(&self) -> bool {
+        self.declares_input() && self.with_interface.iter().any(|i| i.class() != HID_CLASS)
     }
 
     /// Overlays `newer` on `self`: every field `newer` has wins (§5.4 rule 3).

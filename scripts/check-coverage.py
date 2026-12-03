@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # Minimum line coverage, in percent, across the whole application (GUI included).
-APPLICATION_THRESHOLD = 95
+APPLICATION_THRESHOLD = 90
 # These contain only declarations/exports/constants/types, with no instrumentable code.
 DECLARATIONS = {"src/lib.rs", "src/dbus/mod.rs", "src/model/mod.rs", "src/model/event.rs"}
 

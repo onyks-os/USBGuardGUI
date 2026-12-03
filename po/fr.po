@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: USBGuardGUI\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-26 18:54+0100\n"
+"POT-Creation-Date: 2026-11-27 19:24+0100\n"
 "PO-Revision-Date: 2026-10-24 18:00+0200\n"
 "Last-Translator: USBGuardGUI project\n"
 "Language-Team: French\n"
@@ -110,7 +110,7 @@ msgstr "Identifiant du périphérique dans le démon : {id}"
 msgid "Could not be parsed:"
 msgstr "Impossible d’analyser :"
 
-#: src/ui/device_view.rs:286 src/ui/device_view.rs:321 src/ui/window.rs:1120
+#: src/ui/device_view.rs:286 src/ui/device_view.rs:321 src/ui/window.rs:1157
 msgid "Details"
 msgstr "Détails"
 
@@ -158,24 +158,45 @@ msgstr "Non indiqué dans la réponse listDevices."
 msgid "Device rule reported by USBGuard"
 msgstr "Règle du périphérique indiquée par USBGuard"
 
-#: src/ui/device_view.rs:375
+#: src/ui/device_view.rs:374 src/ui/device_view.rs:461
+msgid "Input device"
+msgstr "Périphérique d’entrée"
+
+#: src/ui/device_view.rs:378
 msgid "Rule parsing issue"
 msgstr "Problème d’analyse de la règle"
 
-#: src/ui/device_view.rs:384
+#: src/ui/device_view.rs:392
+msgid ""
+"It declares a keyboard, mouse or other input interface (HID): once allowed, "
+"it can type or click on its own."
+msgstr ""
+"Il déclare une interface de clavier, de souris ou d’un autre périphérique "
+"d’entrée (HID) : une fois autorisé, il peut taper ou cliquer de lui-même."
+
+#: src/ui/device_view.rs:398
+msgid ""
+"It also declares other functions, such as storage. Devices that combine the "
+"two are a common form of attack."
+msgstr ""
+"Il déclare aussi d’autres fonctions, comme le stockage. Les périphériques "
+"qui combinent les deux sont une forme d’attaque courante."
+
+#: src/ui/device_view.rs:407
 #, rust-format
 msgid "{field}: {value}"
 msgstr "{field} : {value}"
 
-#: src/ui/device_view.rs:456
+#: src/ui/device_view.rs:489
 msgid "State"
 msgstr "État"
 
-#: src/ui/device_view.rs:485 src/ui/rule_dialog.rs:196 src/ui/window.rs:859
+#: src/ui/device_view.rs:518 src/ui/rule_dialog.rs:196 src/ui/window.rs:580
+#: src/ui/window.rs:896
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/ui/device_view.rs:487
+#: src/ui/device_view.rs:520
 msgid ""
 "Stop waiting. The daemon may already have acted; the list will show what it "
 "actually did."
@@ -183,47 +204,47 @@ msgstr ""
 "Cesser d’attendre. Le démon a peut-être déjà agi ; la liste indiquera ce "
 "qu’il a réellement fait."
 
-#: src/ui/device_view.rs:541
+#: src/ui/device_view.rs:574
 msgid "Actions"
 msgstr "Actions"
 
-#: src/ui/device_view.rs:552
+#: src/ui/device_view.rs:585 src/ui/window.rs:698
 msgid "Allow"
 msgstr "Autoriser"
 
-#: src/ui/device_view.rs:552
+#: src/ui/device_view.rs:585
 msgid "Allow this device"
 msgstr "Autoriser ce périphérique"
 
-#: src/ui/device_view.rs:553
+#: src/ui/device_view.rs:586
 msgid "Block"
 msgstr "Bloquer"
 
-#: src/ui/device_view.rs:553
+#: src/ui/device_view.rs:586
 msgid "Block this device"
 msgstr "Bloquer ce périphérique"
 
-#: src/ui/device_view.rs:554 src/ui/window.rs:659
+#: src/ui/device_view.rs:587 src/ui/window.rs:660
 msgid "Reject"
 msgstr "Rejeter"
 
-#: src/ui/device_view.rs:554
+#: src/ui/device_view.rs:587
 msgid "Reject this device"
 msgstr "Rejeter ce périphérique"
 
-#: src/ui/device_view.rs:556 src/ui/preferences.rs:21
+#: src/ui/device_view.rs:589 src/ui/preferences.rs:21
 msgid "This session only"
 msgstr "Pour cette session uniquement"
 
-#: src/ui/device_view.rs:557
+#: src/ui/device_view.rs:590
 msgid "Undone when USBGuard restarts"
 msgstr "Annulé au redémarrage d’USBGuard"
 
-#: src/ui/device_view.rs:558 src/ui/preferences.rs:22
+#: src/ui/device_view.rs:591 src/ui/preferences.rs:22
 msgid "Permanently"
 msgstr "De façon permanente"
 
-#: src/ui/device_view.rs:559
+#: src/ui/device_view.rs:592
 msgid "Written to the policy; survives a restart"
 msgstr "Enregistré dans la politique ; conservé après un redémarrage"
 
@@ -300,7 +321,7 @@ msgstr "Aucun agent d’authentification Polkit n’est en cours d’exécution"
 msgid "Access denied"
 msgstr "Accès refusé"
 
-#: src/ui/i18n.rs:76 src/ui/window.rs:1007
+#: src/ui/i18n.rs:76 src/ui/window.rs:1044
 #, rust-format
 msgid "Not permitted: {reason}"
 msgstr "Non autorisé : {reason}"
@@ -443,23 +464,33 @@ msgstr "Périphérique USB {id}"
 msgid "USB device blocked"
 msgstr "Périphérique USB bloqué"
 
-#: src/ui/notify.rs:98
+#: src/ui/notify.rs:101
+#, rust-format
+msgid ""
+"“{device}” was plugged in and is not authorized. It declares a keyboard, "
+"mouse or other input interface; open the device list to decide."
+msgstr ""
+"« {device} » a été branché et n’est pas autorisé. Il déclare une interface "
+"de clavier, de souris ou d’un autre périphérique d’entrée ; ouvrez la liste "
+"des périphériques pour décider."
+
+#: src/ui/notify.rs:105
 #, rust-format
 msgid "“{device}” was plugged in and is not authorized."
 msgstr "« {device} » a été branché et n’est pas autorisé."
 
-#: src/ui/notify.rs:103
+#: src/ui/notify.rs:112
 msgid "Allow for this session"
 msgstr "Autoriser pour cette session"
 
-#: src/ui/notify.rs:113
+#: src/ui/notify.rs:122
 #, rust-format
 msgid "{count} USB device blocked"
 msgid_plural "{count} USB devices blocked"
 msgstr[0] "{count} périphérique USB bloqué"
 msgstr[1] "{count} périphériques USB bloqués"
 
-#: src/ui/notify.rs:125
+#: src/ui/notify.rs:134
 #, rust-format
 msgid "{devices} and {count} more"
 msgid_plural "{devices} and {count} more"
@@ -850,39 +881,39 @@ msgstr ""
 "applications pour afficher la fenêtre, puis quittez depuis son menu "
 "principal."
 
-#: src/ui/window.rs:445
+#: src/ui/window.rs:446
 msgid "That device is no longer connected. Nothing was changed."
 msgstr ""
 "Ce périphérique n’est plus connecté. Aucune modification n’a été effectuée."
 
-#: src/ui/window.rs:536
+#: src/ui/window.rs:537
 #, rust-format
 msgid "“{device}” was plugged in and is not authorized"
 msgstr "« {device} » a été branché et n’est pas autorisé"
 
-#: src/ui/window.rs:539
+#: src/ui/window.rs:540
 msgid "A device was plugged in and is not authorized"
 msgstr "Un périphérique a été branché et n’est pas autorisé"
 
-#: src/ui/window.rs:545
+#: src/ui/window.rs:546
 #, rust-format
 msgid "{count} device was plugged in and is not authorized"
 msgid_plural "{count} devices were plugged in and are not authorized"
 msgstr[0] "{count} périphérique a été branché et n’est pas autorisé"
 msgstr[1] "{count} périphériques ont été branchés et ne sont pas autorisés"
 
-#: src/ui/window.rs:600
+#: src/ui/window.rs:601
 #, rust-format
 msgid "Not permitted: {reason}. See the diagnostics for the remedy."
 msgstr ""
 "Non autorisé : {reason}. Consultez le diagnostic pour connaître la solution."
 
-#: src/ui/window.rs:654
+#: src/ui/window.rs:655
 #, rust-format
 msgid "Reject “{device}”?"
 msgstr "Rejeter « {device} » ?"
 
-#: src/ui/window.rs:656
+#: src/ui/window.rs:657
 msgid ""
 "Rejecting removes the device from the system. It can only be used again "
 "after it is physically unplugged and plugged back in."
@@ -890,12 +921,24 @@ msgstr ""
 "Le rejet retire le périphérique du système. Pour le réutiliser, il faut le "
 "débrancher physiquement puis le rebrancher."
 
-#: src/ui/window.rs:686
+#: src/ui/window.rs:689
+#, rust-format
+msgid "Allow input device “{device}”?"
+msgstr "Autoriser le périphérique d’entrée « {device} » ?"
+
+#: src/ui/window.rs:695
+msgid ""
+"Allow it only if you expect this device to be a keyboard, mouse or similar."
+msgstr ""
+"Ne l’autorisez que si vous vous attendez à ce que ce périphérique soit un "
+"clavier, une souris ou similaire."
+
+#: src/ui/window.rs:723
 #, rust-format
 msgid "device {id}"
 msgstr "périphérique {id}"
 
-#: src/ui/window.rs:749
+#: src/ui/window.rs:786
 msgid ""
 "Stopped waiting. USBGuard may already have acted; the list shows what it "
 "actually did."
@@ -903,21 +946,21 @@ msgstr ""
 "L’attente a été interrompue. USBGuard a peut-être déjà agi ; la liste "
 "indique ce qu’il a réellement fait."
 
-#: src/ui/window.rs:770
+#: src/ui/window.rs:807
 #, rust-format
 msgid "Remove rule {position}?"
 msgstr "Supprimer la règle {position} ?"
 
-#: src/ui/window.rs:775
+#: src/ui/window.rs:812
 msgid "Remove"
 msgstr "Supprimer"
 
-#: src/ui/window.rs:789
+#: src/ui/window.rs:826
 #, rust-format
 msgid "Change {parameter}?"
 msgstr "Modifier {parameter} ?"
 
-#: src/ui/window.rs:794
+#: src/ui/window.rs:831
 #, rust-format
 msgid ""
 "From “{old}” to “{new}”. The change applies immediately and lasts until "
@@ -926,15 +969,15 @@ msgstr ""
 "De « {old} » à « {new} ». La modification s’applique immédiatement et reste "
 "en vigueur jusqu’au redémarrage d’USBGuard."
 
-#: src/ui/window.rs:799
+#: src/ui/window.rs:836
 msgid "Change"
 msgstr "Modifier"
 
-#: src/ui/window.rs:853
+#: src/ui/window.rs:890
 msgid "Which rule?"
 msgstr "Quelle règle ?"
 
-#: src/ui/window.rs:855
+#: src/ui/window.rs:892
 msgid ""
 "Several rules have exactly this text. They differ only in their position in "
 "the evaluation order. Choose the one to remove."
@@ -942,62 +985,62 @@ msgstr ""
 "Plusieurs règles ont exactement ce texte. Seule leur position dans l’ordre "
 "d’évaluation diffère. Choisissez celle à supprimer."
 
-#: src/ui/window.rs:865
+#: src/ui/window.rs:902
 #, rust-format
 msgid "Rule {position}"
 msgstr "Règle {position}"
 
-#: src/ui/window.rs:914
+#: src/ui/window.rs:951
 #, rust-format
 msgid "Allowed “{device}” for this session"
 msgstr "« {device} » autorisé pour cette session"
 
-#: src/ui/window.rs:917
+#: src/ui/window.rs:954
 #, rust-format
 msgid "Allowed “{device}” permanently"
 msgstr "« {device} » autorisé de façon permanente"
 
-#: src/ui/window.rs:920
+#: src/ui/window.rs:957
 #, rust-format
 msgid "Blocked “{device}” for this session"
 msgstr "« {device} » bloqué pour cette session"
 
-#: src/ui/window.rs:923
+#: src/ui/window.rs:960
 #, rust-format
 msgid "Blocked “{device}” permanently"
 msgstr "« {device} » bloqué de façon permanente"
 
-#: src/ui/window.rs:926
+#: src/ui/window.rs:963
 #, rust-format
 msgid "Rejected “{device}” for this session"
 msgstr "« {device} » rejeté pour cette session"
 
-#: src/ui/window.rs:929
+#: src/ui/window.rs:966
 #, rust-format
 msgid "Rejected “{device}” permanently"
 msgstr "« {device} » rejeté de façon permanente"
 
-#: src/ui/window.rs:949
+#: src/ui/window.rs:986
 msgid "Rule removed"
 msgstr "Règle supprimée"
 
-#: src/ui/window.rs:953
+#: src/ui/window.rs:990
 msgid ""
 "That rule no longer exists — it was removed elsewhere. Nothing was changed."
 msgstr ""
 "Cette règle n’existe plus : elle a été supprimée ailleurs. Aucune "
 "modification n’a été effectuée."
 
-#: src/ui/window.rs:967
+#: src/ui/window.rs:1004
 msgid "Rule added"
 msgstr "Règle ajoutée"
 
-#: src/ui/window.rs:975
+#: src/ui/window.rs:1012
 #, rust-format
 msgid "{parameter} is now “{value}”"
 msgstr "{parameter} vaut désormais « {value} »"
 
-#: src/ui/window.rs:1012
+#: src/ui/window.rs:1049
 msgid ""
 "Not authorized, and no Polkit agent seems to be running to ask for a "
 "password. See the diagnostics."
@@ -1005,7 +1048,7 @@ msgstr ""
 "Accès non autorisé, et aucun agent Polkit ne semble être en cours "
 "d’exécution pour demander un mot de passe. Consultez le diagnostic."
 
-#: src/ui/window.rs:1016
+#: src/ui/window.rs:1053
 msgid ""
 "Not authorized. If the password prompt was cancelled, try again; otherwise "
 "the diagnostics explain how to grant access."
@@ -1013,14 +1056,14 @@ msgstr ""
 "Accès non autorisé. Si la demande de mot de passe a été annulée, réessayez ; "
 "sinon, le diagnostic explique comment accorder l’accès."
 
-#: src/ui/window.rs:1020
+#: src/ui/window.rs:1057
 msgid ""
 "Cancelled. USBGuard may already have acted; what is shown is what it reports."
 msgstr ""
 "Annulé. USBGuard a peut-être déjà agi ; l’état affiché est celui qu’il "
 "signale."
 
-#: src/ui/window.rs:1024
+#: src/ui/window.rs:1061
 msgid ""
 "The ruleset changed in the meantime, so nothing was done. It has been re-"
 "read; please choose again."
@@ -1028,29 +1071,29 @@ msgstr ""
 "L’ensemble des règles a changé entre-temps ; aucune action n’a donc été "
 "effectuée. Les règles ont été relues ; veuillez choisir à nouveau."
 
-#: src/ui/window.rs:1103
+#: src/ui/window.rs:1140
 #, rust-format
 msgid "USBGuard reported an error: {reason}"
 msgstr "USBGuard a signalé une erreur : {reason}"
 
-#: src/ui/window.rs:1117
+#: src/ui/window.rs:1154
 msgid ""
 "Connection to USBGuard lost. Retrying… The list below may be out of date."
 msgstr ""
 "Connexion à USBGuard perdue. Nouvelle tentative… La liste ci-dessous peut "
 "être obsolète."
 
-#: src/ui/window.rs:1156
+#: src/ui/window.rs:1193
 #, rust-format
 msgid "{parameter} was changed to “{value}”"
 msgstr "{parameter} a été défini sur « {value} »"
 
-#: src/ui/window.rs:1201
+#: src/ui/window.rs:1238
 #, rust-format
 msgid "USBGuard: {problem}"
 msgstr "USBGuard : {problem}"
 
-#: src/ui/window.rs:1204
+#: src/ui/window.rs:1241
 msgid "How to fix"
 msgstr "Comment résoudre le problème"
 
@@ -1168,17 +1211,42 @@ msgid "Diagnostics that name the exact cause of an access problem"
 msgstr "Un diagnostic indiquant la cause exacte d’un problème d’accès"
 
 #: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:98
+msgid "Recognizes devices that act as a keyboard or mouse."
+msgstr ""
+"Reconnaît les périphériques qui agissent comme un clavier ou une souris."
+
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:100
+msgid ""
+"Mark devices that declare a keyboard, mouse or other input interface, and "
+"explain what they declare"
+msgstr ""
+"Signaler les périphériques qui déclarent une interface de clavier, de souris "
+"ou d’un autre périphérique d’entrée, et expliquer ce qu’ils déclarent"
+
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:101
+msgid ""
+"Ask for confirmation before allowing such a device; its notification has no "
+"one-click allow"
+msgstr ""
+"Demander confirmation avant d’autoriser un tel périphérique ; sa "
+"notification n’offre pas d’autorisation en un clic"
+
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:102
+msgid "New guide for recovering when USBGuard blocks the keyboard"
+msgstr "Nouveau guide pour récupérer l’accès quand USBGuard bloque le clavier"
+
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:108
 msgid "Brazilian Portuguese translation and corrections."
 msgstr "Traduction en portugais du Brésil et corrections."
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:100
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:110
 msgid ""
 "Brazilian Portuguese translation; complete Italian and French translations"
 msgstr ""
 "Traduction en portugais du Brésil ; traductions italienne et française "
 "complétées"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:101
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:111
 msgid ""
 "Warn that a later permanent change can save a runtime rule (USBGuard issue "
 "#636)"
@@ -1186,27 +1254,27 @@ msgstr ""
 "Signaler qu’une modification permanente ultérieure peut enregistrer une "
 "règle temporaire (ticket USBGuard nº 636)"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:102
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:112
 msgid "Updated dependencies"
 msgstr "Dépendances mises à jour"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:108
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:118
 msgid "Understand device policy before making changes."
 msgstr "Comprendre la politique des périphériques avant de la modifier."
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:110
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:120
 msgid "Preview connected devices matching a new rule's attributes"
 msgstr ""
 "Prévisualiser les périphériques connectés correspondant aux attributs d’une "
 "nouvelle règle"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:111
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:121
 msgid "Inspect USB interfaces, connection details and daemon-reported state"
 msgstr ""
 "Examiner les interfaces USB, les détails de connexion et l’état signalé par "
 "le démon"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:112
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:122
 msgid ""
 "Review local event history with optional persistence and no device "
 "identifiers"
@@ -1214,48 +1282,48 @@ msgstr ""
 "Consulter l’historique local des événements, avec conservation facultative "
 "et sans identifiants de périphériques"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:113
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:123
 msgid "Improve accessible controls and native-dialog reliability"
 msgstr ""
 "Améliorer l’accessibilité des contrôles et la fiabilité des boîtes de "
 "dialogue natives"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:119
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:129
 msgid ""
 "Authentication cancellation and USBGuard reconnection are more reliable."
 msgstr ""
 "L’annulation de l’authentification et la reconnexion à USBGuard sont plus "
 "fiables."
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:121
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:131
 msgid "Avoid a device-table crash after cancelling authentication"
 msgstr ""
 "Éviter un plantage du tableau des périphériques après l’annulation de "
 "l’authentification"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:122
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:132
 msgid ""
 "Back off reconnection attempts and refresh state after an inconclusive write"
 msgstr ""
 "Espacer les tentatives de reconnexion et actualiser l’état après une "
 "écriture au résultat incertain"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:123
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:133
 msgid "Verify reproducible binaries and packages before publication"
 msgstr ""
 "Vérifier la reproductibilité des binaires et des paquets avant publication"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:129
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:139
 msgid "The status icon now appears when the application runs as a Flatpak."
 msgstr ""
 "L’icône d’état apparaît désormais lorsque l’application fonctionne dans un "
 "Flatpak."
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:134
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:144
 msgid "First release."
 msgstr "Première version."
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:136
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:146
 msgid ""
 "Live device list; allow, block, or reject a device for this session or "
 "permanently"
@@ -1263,7 +1331,7 @@ msgstr ""
 "Liste des périphériques en temps réel ; autoriser, bloquer ou rejeter un "
 "périphérique pour cette session ou de façon permanente"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:137
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:147
 msgid ""
 "Policy view in evaluation order, with a guided rule editor and safe rule "
 "removal"
@@ -1271,11 +1339,11 @@ msgstr ""
 "Vue de la politique dans l’ordre d’évaluation, avec un éditeur guidé et une "
 "suppression sûre des règles"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:138
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:148
 msgid "Notifications for newly inserted devices that are not authorized"
 msgstr "Notifications pour les nouveaux périphériques branchés non autorisés"
 
-#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:139
+#: data/io.github.onyks_os.UsbguardGui.metainfo.xml.in:149
 msgid ""
 "Diagnostics that name the exact cause of an access problem, and usbguard-gui "
 "--diagnose"

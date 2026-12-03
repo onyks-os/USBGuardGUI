@@ -18,6 +18,21 @@ actions**.
 - **Reject** removes it from the system; it can only be used again after it is unplugged and
   plugged back in. The program asks for confirmation first.
 
+## Devices that act as a keyboard or mouse
+
+A device that declares a HID interface (USB class `03`) can type or click on its own once
+allowed. Such devices show a keyboard icon next to their state, and **Details** explains what
+they declare. A device that declares HID *and* another function, such as storage, is the usual
+shape of a "BadUSB" attack, and the details say so.
+
+**Allow** asks for confirmation for these devices, and their notification has no
+**Allow for this session** button. The marking describes what the device declares; it is not a
+verdict on whether it is malicious. Your new keyboard is an input device too: confirm it, and
+allow it **Permanently** so that it still works after USBGuard restarts.
+
+If a blocked keyboard leaves you without input, see
+[Recover when USBGuard blocks your keyboard](recover-keyboard.md).
+
 Each action asks for the administrator password unless your system is configured otherwise (see
 [Change policy with your own password](polkit-rule.md)). While the prompt is open, the row shows a
 spinner and **Cancel**. After 20 seconds it says *Waiting for authentication*; after three minutes
