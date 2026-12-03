@@ -5,8 +5,10 @@ roadmap is complete. Next approved features: 0.3.0 (HID/input-device marking) an
 0.4.0 (devices plugged in while locked); see ROADMAP *Planned milestones*.
 `AI_POLICY.md` states that the project is written by AI.
 The user authorized signed-off commits, PR management and release/tag publication;
-DCO consent already exists. This session did not touch the user's installed package
-(0.2.0 at the previous checkpoint).
+DCO consent already exists. At the user's request, their host was upgraded
+to the verified 0.2.1 RPM (`rpm -V` clean, `--version` 0.2.1, API reachable).
+An AUR package exists (maintainer Rafael Dominiquini); its build and namcap
+results are recorded in the PR that credited it.
 
 **Privacy:** never inspect the real host's desktop, applications, services or
 physical devices. The explicitly requested USBGuardGUI package upgrade and narrow

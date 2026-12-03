@@ -13,6 +13,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pipeline, not on trust; contributors are asked to disclose AI use.
 - Roadmap: 0.3.0 (marking devices that act as input devices) and 0.4.0
   (devices plugged in while the session is locked) are planned.
+- Documentation points to the community AUR package, maintained by Rafael
+  Dominiquini.
+
+### Changed
+
+- `packaging/arch/PKGBUILD` dependencies follow namcap and the AUR package:
+  `libgcc` instead of the `gcc-libs` metapackage, plus `pango`, `dconf` and
+  `hicolor-icon-theme`.
+
+### Fixed
+
+- The D-Bus bridge how-to and the PKGBUILD warn before starting the bridge:
+  its service starts the daemon, which blocks every USB device under an empty
+  policy such as Arch's default.
 
 ## [0.2.1] - 2026-11-27
 

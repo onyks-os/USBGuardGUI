@@ -116,7 +116,8 @@ Download the package for your distribution from the
 * **Debian / Ubuntu**: `sudo apt install ./usbguard-gui_0.2.1-1_amd64.deb`
 * **Fedora / RHEL**: `sudo dnf install ./usbguard-gui-0.2.1-1.x86_64.rpm`
 * **Arch Linux**: `sudo pacman -U ./usbguard-gui-0.2.1-1-x86_64.pkg.tar.zst`, or from a clone,
-  `cd packaging/arch && makepkg -si`
+  `cd packaging/arch && makepkg -si`. A community package is also on the
+  [AUR](https://aur.archlinux.org/packages/usbguard-gui), maintained by Rafael Dominiquini — thank you!
 * **Any distribution, as a Flatpak**: `flatpak install --user ./usbguard-gui-0.2.1.flatpak`. USBGuard
   itself must still come from your distribution: the Flatpak only talks to it over D-Bus.
 * **With Cargo**: `cargo install usbguard-gui` (needs the GTK development packages listed under
