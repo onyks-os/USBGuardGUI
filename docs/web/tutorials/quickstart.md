@@ -17,19 +17,19 @@ package pulls in USBGuard and its D-Bus bridge.
 === "Fedora / RHEL"
 
     ```bash
-    sudo dnf install ./usbguard-gui-0.2.1-1.x86_64.rpm
+    sudo dnf install ./usbguard-gui-0.3.0-1.x86_64.rpm
     ```
 
 === "Debian / Ubuntu"
 
     ```bash
-    sudo apt install ./usbguard-gui_0.2.1-1_amd64.deb
+    sudo apt install ./usbguard-gui_0.3.0-1_amd64.deb
     ```
 
 === "Arch"
 
     ```bash
-    sudo pacman -U ./usbguard-gui-0.2.1-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./usbguard-gui-0.3.0-1-x86_64.pkg.tar.zst
     ```
 
     Or build the community [AUR package](https://aur.archlinux.org/packages/usbguard-gui),
@@ -38,7 +38,7 @@ package pulls in USBGuard and its D-Bus bridge.
 === "Flatpak"
 
     ```bash
-    flatpak install --user ./usbguard-gui-0.2.1.flatpak
+    flatpak install --user ./usbguard-gui-0.3.0.flatpak
     ```
 
     The Flatpak does not contain USBGuard: install `usbguard` (and, on Fedora, `usbguard-dbus`)
@@ -67,7 +67,8 @@ To check a download before installing it, see the
 
 !!! danger "An empty policy blocks your keyboard"
     USBGuard started without a policy blocks **every** USB device, including your keyboard and
-    mouse. Always generate a policy that allows what is connected right now first.
+    mouse. Always generate a policy that allows what is connected right now first. If it already
+    happened, see [Recover when USBGuard blocks your keyboard](../how-to/recover-keyboard.md).
 
 Debian and Ubuntu already did this, and started the services, when the package was installed. On
 Fedora and Arch:

@@ -93,6 +93,16 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.3.0" date="2026-12-03" type="stable">
+      <description>
+        <p>Recognizes devices that act as a keyboard or mouse.</p>
+        <ul>
+          <li>Mark devices that declare a keyboard, mouse or other input interface, and explain what they declare</li>
+          <li>Ask for confirmation before allowing such a device; its notification has no one-click allow</li>
+          <li>New guide for recovering when USBGuard blocks the keyboard</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-11-27" type="stable">
       <description>
         <p>Brazilian Portuguese translation and corrections.</p>

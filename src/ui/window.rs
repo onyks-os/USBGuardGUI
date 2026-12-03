@@ -13,7 +13,7 @@ use gettextrs::{gettext, ngettext};
 
 use super::APP_NAME;
 use super::config::Config;
-use super::device_view::{DeviceAction, DeviceView, ModifyBlock};
+use super::device_view::{DeviceAction, DeviceView, ModifyBlock, input_warning};
 use super::history::{self, History};
 use super::i18n::{self, fill};
 use super::notify::Notifier;
@@ -427,17 +427,18 @@ impl MainWindow {
     /// "Allow for this session" from a notification. Only if the device with
     /// that id is still the one the notification described.
     pub(super) fn allow_from_notification(&self, id: DeviceId) {
-        let device = self
-            .0
-            .state
-            .borrow()
-            .devices
-            .sorted()
-            .into_iter()
-            .find(|d| d.id == id);
-        match device {
+        match self.device(id) {
             Some(device) if self.0.notifier.still_offered(&device) => {
-                self.start_device_op(id, DevicePolicy::Allow, Persistence::RuntimeOnly);
+                // An input device is never offered this button; if one gets here
+                // anyway, it goes through the same confirmation as in the window.
+                if device.attrs.declares_input() {
+                    self.show_devices();
+                }
+                self.on_device_action(DeviceAction::Apply(
+                    id,
+                    DevicePolicy::Allow,
+                    Persistence::RuntimeOnly,
+                ));
             }
             _ => {
                 self.show_devices();
@@ -576,7 +577,7 @@ impl MainWindow {
         on_answer: impl Fn(bool) + 'static,
     ) {
         let dialog = adw::AlertDialog::new(Some(heading), Some(body));
-        dialog.add_responses(&[("cancel", "Cancel"), ("yes", yes)]);
+        dialog.add_responses(&[("cancel", &gettext("Cancel")), ("yes", yes)]);
         dialog.set_response_appearance(
             "yes",
             if destructive {
@@ -666,13 +667,45 @@ impl MainWindow {
                 );
             }
             DeviceAction::Apply(id, policy, persistence) => {
-                self.start_device_op(id, policy, persistence);
+                let warning = if policy == DevicePolicy::Allow {
+                    self.device(id).as_ref().and_then(input_warning)
+                } else {
+                    None
+                };
+                match warning {
+                    Some(warning) => self.confirm_input_allow(id, persistence, &warning),
+                    None => self.start_device_op(id, policy, persistence),
+                }
             }
             DeviceAction::Cancel(id) => self.cancel_device_op(id),
         }
     }
 
-    fn device_name(&self, id: DeviceId) -> String {
+    /// Allowing an input device can let it type on its own: ask first.
+    fn confirm_input_allow(&self, id: DeviceId, persistence: Persistence, warning: &str) {
+        let this = self.clone();
+        self.confirm(
+            &fill(
+                &gettext("Allow input device “{device}”?"),
+                &[("device", &self.device_name(id))],
+            ),
+            &format!(
+                "{warning}\n\n{}",
+                gettext(
+                    "Allow it only if you expect this device to be a keyboard, mouse or similar."
+                )
+            ),
+            &gettext("Allow"),
+            true,
+            move |yes| {
+                if yes {
+                    this.start_device_op(id, DevicePolicy::Allow, persistence);
+                }
+            },
+        );
+    }
+
+    fn device(&self, id: DeviceId) -> Option<Device> {
         self.0
             .state
             .borrow()
@@ -680,6 +713,10 @@ impl MainWindow {
             .sorted()
             .into_iter()
             .find(|d| d.id == id)
+    }
+
+    fn device_name(&self, id: DeviceId) -> String {
+        self.device(id)
             .and_then(|d| d.attrs.name)
             .map(|n| n.trim().to_owned())
             .filter(|n| !n.is_empty())

@@ -36,6 +36,14 @@ pub(in crate::ui) fn exercise(app: &adw::Application) {
         "a group notification has no per-device allow action"
     );
     notifier.announce(&vec![d.clone(); 6]);
+    // An input device is announced without the one-click allow button.
+    let keyboard = parse_device(
+        DeviceId::new(4),
+        "block name \"Stick\" with-interface { 08:06:50 03:01:01 }".into(),
+    );
+    notifier.actions.set(Some(true));
+    notifier.announce(std::slice::from_ref(&keyboard));
+    assert!(notifier.still_offered(&keyboard));
     notifier.withdraw();
     assert!(!notifier.still_offered(&d));
     d.rule_text = "block".into();

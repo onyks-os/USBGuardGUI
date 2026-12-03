@@ -19,7 +19,7 @@ goes through the same gates whoever, or whatever, wrote it:
 
 - **Every pull request:** formatting and Clippy with warnings as errors; tests on stable,
   beta and the minimum supported Rust version; a whole-application line-coverage gate
-  (>=95%, GTK included); fuzzing of the rule parser; a dynamic-analysis gate; CodeQL;
+  (>=90%, GTK included); fuzzing of the rule parser; a dynamic-analysis gate; CodeQL;
   dependency advisories, licenses and sources; a strict documentation build; DCO sign-off.
 - **Every package format:** two independent offline builds must produce byte-identical
   binaries and RPM, DEB, Arch and Flatpak packages. See

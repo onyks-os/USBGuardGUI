@@ -370,6 +370,9 @@ fn details_text(device: &Device) -> String {
             &device.rule_text,
         ),
     ];
+    if let Some(warning) = input_warning(device) {
+        lines.insert(2, detail_line(&gettext("Input device"), &warning));
+    }
     if let Some(error) = device.parse_error {
         lines.push(detail_line(
             &gettext("Rule parsing issue"),
@@ -377,6 +380,26 @@ fn details_text(device: &Device) -> String {
         ));
     }
     lines.join("\n")
+}
+
+/// What an input (HID) device can do once allowed, or `None` for other devices.
+/// Shared by the list, the details and the confirmation before allowing it.
+pub(super) fn input_warning(device: &Device) -> Option<String> {
+    if !device.attrs.declares_input() {
+        return None;
+    }
+    let mut text = gettext(
+        "It declares a keyboard, mouse or other input interface (HID): once allowed, it can \
+         type or click on its own.",
+    );
+    if device.attrs.input_with_other_functions() {
+        text.push(' ');
+        text.push_str(&gettext(
+            "It also declares other functions, such as storage. Devices that combine the two \
+             are a common form of attack.",
+        ));
+    }
+    Some(text)
 }
 
 fn detail_line(field: &str, value: &str) -> String {
@@ -434,6 +457,9 @@ fn state_column() -> gtk::ColumnViewColumn {
         let cell = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         cell.append(&gtk::Image::new());
         cell.append(&gtk::Label::new(None));
+        let input = gtk::Image::from_icon_name("input-keyboard-symbolic");
+        input.update_property(&[gtk::accessible::Property::Label(&gettext("Input device"))]);
+        cell.append(&input);
         item.set_child(Some(&cell));
     });
     factory.connect_bind(|_, item| {
@@ -446,11 +472,18 @@ fn state_column() -> gtk::ColumnViewColumn {
             return;
         };
         let (icon, text) = state_presentation(device.target);
-        if let Some(image) = cell.first_child().and_downcast::<gtk::Image>() {
+        let image = cell.first_child();
+        let label = image.as_ref().and_then(gtk::Widget::next_sibling);
+        if let Some(image) = image.and_downcast::<gtk::Image>() {
             image.set_icon_name(Some(icon));
         }
-        if let Some(label) = cell.last_child().and_downcast::<gtk::Label>() {
+        if let Some(label) = label.and_downcast::<gtk::Label>() {
             label.set_text(&text);
+        }
+        if let Some(input) = cell.last_child().and_downcast::<gtk::Image>() {
+            let warning = input_warning(&device);
+            input.set_visible(warning.is_some());
+            input.set_tooltip_text(warning.as_deref());
         }
     });
     gtk::ColumnViewColumn::new(Some(&gettext("State")), Some(factory))
