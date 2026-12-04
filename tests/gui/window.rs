@@ -606,15 +606,16 @@ pub(in crate::ui) fn exercise_session_lock(app: &adw::Application) {
         assert_eq!(window.0.state.borrow().arrived_while_locked, Vec::new());
         window.apply(UiEvent::DeviceBatch(vec![remove(7)]));
     }
-    let history = &window.0.state.borrow().history.events;
-    assert_eq!(
-        history
-            .iter()
-            .filter(|e| e.kind == EventKind::InsertedWhileLocked)
-            .count(),
-        6
-    );
-    drop(window.0.state.borrow());
+    let held = window
+        .0
+        .state
+        .borrow()
+        .history
+        .events
+        .iter()
+        .filter(|e| e.kind == EventKind::InsertedWhileLocked)
+        .count();
+    assert_eq!(held, 6);
 
     // Unlocked again: insertions are announced at once, as before.
     window.0.notifier.withdraw();
