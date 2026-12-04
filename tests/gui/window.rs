@@ -348,7 +348,10 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
     window.allow_from_notification(DeviceId::new(500));
     pump();
     window.0.window.set_visible(false);
-    window.0.notifier.announce(std::slice::from_ref(&dev));
+    window
+        .0
+        .notifier
+        .announce(std::slice::from_ref(&dev), false);
     window.allow_from_notification(dev.id);
     complete(&window, &rx);
     // Allowing an input device always asks first, from the list or a notification.
@@ -372,7 +375,10 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
         "cancel changes nothing"
     );
     window.0.window.set_visible(false);
-    window.0.notifier.announce(std::slice::from_ref(&hid));
+    window
+        .0
+        .notifier
+        .announce(std::slice::from_ref(&hid), false);
     window.allow_from_notification(hid.id);
     assert!(
         window.0.window.is_visible(),
@@ -545,5 +551,86 @@ pub(in crate::ui) fn exercise_authentication_notices(app: &adw::Application, bac
     gate.resume.notify_one();
     window.on_device_action(DeviceAction::Cancel(DeviceId::new(999)));
     window.0.window.close();
+    pump();
+}
+
+/// Devices plugged in while the session is locked wait for unlock: one notice
+/// then, without a quick action, for those still present and not allowed.
+pub(in crate::ui) fn exercise_session_lock(app: &adw::Application) {
+    let (tx, _rx) = async_channel::bounded(64);
+    let (tray_tx, _) = async_channel::bounded(8);
+    let window = MainWindow::new(app, Config::load(), tx, tray_tx);
+    let device = |id| {
+        parse_device(
+            DeviceId::new(id),
+            crate::testsupport::device_rule("block", id),
+        )
+    };
+    let insert = |id| DeviceDelta {
+        id: DeviceId::new(id),
+        target: Some(Target::Block),
+        rule_text: Some(crate::testsupport::device_rule("block", id)),
+        removed: false,
+        observed_insert: true,
+        observed_remove: false,
+        attrs: device(id).attrs,
+    };
+    let remove = |id| DeviceDelta {
+        removed: true,
+        observed_insert: false,
+        observed_remove: true,
+        ..insert(id)
+    };
+    let offered = |id| window.0.notifier.still_offered(&device(id));
+    window.apply(UiEvent::DeviceSnapshot(vec![]));
+    window.0.window.set_visible(false);
+
+    for cycle in 0..3 {
+        window.0.notifier.withdraw();
+        window.apply(UiEvent::SessionLocked(Some(true)));
+        window.apply(UiEvent::DeviceBatch(vec![insert(7), insert(8)]));
+        assert!(
+            !offered(7) && !offered(8),
+            "nothing is announced while locked"
+        );
+        window.apply(UiEvent::DeviceBatch(vec![remove(8)]));
+        // A repeated report changes nothing.
+        window.apply(UiEvent::SessionLocked(Some(true)));
+        assert!(!offered(7));
+        window.apply(UiEvent::SessionLocked(Some(false)));
+        assert!(
+            offered(7),
+            "cycle {cycle}: the device still present is announced"
+        );
+        assert!(!offered(8), "a device removed before unlock is not");
+        assert_eq!(window.0.state.borrow().arrived_while_locked, Vec::new());
+        window.apply(UiEvent::DeviceBatch(vec![remove(7)]));
+    }
+    let history = &window.0.state.borrow().history.events;
+    assert_eq!(
+        history
+            .iter()
+            .filter(|e| e.kind == EventKind::InsertedWhileLocked)
+            .count(),
+        6
+    );
+    drop(window.0.state.borrow());
+
+    // Unlocked again: insertions are announced at once, as before.
+    window.0.notifier.withdraw();
+    window.apply(UiEvent::DeviceBatch(vec![insert(9)]));
+    assert!(offered(9));
+
+    // Losing the lock state while locked releases what was held.
+    window.0.notifier.withdraw();
+    window.apply(UiEvent::SessionLocked(Some(true)));
+    window.apply(UiEvent::DeviceBatch(vec![insert(10)]));
+    assert!(!offered(10));
+    window.apply(UiEvent::SessionLocked(None));
+    assert!(offered(10));
+    window.0.notifier.withdraw();
+    window.apply(UiEvent::DeviceBatch(vec![insert(11)]));
+    assert!(offered(11), "an unknown lock state behaves as before 0.4.0");
+    window.0.window.destroy();
     pump();
 }

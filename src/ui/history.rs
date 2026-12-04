@@ -15,6 +15,7 @@ const CAPACITY: usize = 200;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum EventKind {
     Inserted,
+    InsertedWhileLocked,
     Removed,
     Authorized,
     Blocked,
@@ -32,6 +33,7 @@ impl EventKind {
     const fn code(self) -> char {
         match self {
             Self::Inserted => 'i',
+            Self::InsertedWhileLocked => 'l',
             Self::Removed => 'r',
             Self::Authorized => 'a',
             Self::Blocked => 'b',
@@ -49,6 +51,7 @@ impl EventKind {
     fn from_code(code: char) -> Option<Self> {
         Some(match code {
             'i' => Self::Inserted,
+            'l' => Self::InsertedWhileLocked,
             'r' => Self::Removed,
             'a' => Self::Authorized,
             'b' => Self::Blocked,
@@ -67,6 +70,7 @@ impl EventKind {
     const fn export_name(self) -> &'static str {
         match self {
             Self::Inserted => "device_inserted",
+            Self::InsertedWhileLocked => "device_inserted_while_locked",
             Self::Removed => "device_removed",
             Self::Authorized => "device_allowed",
             Self::Blocked => "device_blocked",
@@ -83,6 +87,7 @@ impl EventKind {
     fn label(self) -> String {
         gettext(match self {
             Self::Inserted => "USB device inserted",
+            Self::InsertedWhileLocked => "USB device inserted while the session was locked",
             Self::Removed => "USB device removed",
             Self::Authorized => "USBGuard reports device allowed",
             Self::Blocked => "USBGuard reports device blocked",
@@ -131,8 +136,12 @@ impl History {
         history
     }
 
-    pub(super) fn record_inserted(&mut self) {
-        self.record(EventKind::Inserted);
+    pub(super) fn record_inserted(&mut self, while_locked: bool) {
+        self.record(if while_locked {
+            EventKind::InsertedWhileLocked
+        } else {
+            EventKind::Inserted
+        });
     }
     pub(super) fn record_removed(&mut self) {
         self.record(EventKind::Removed);
