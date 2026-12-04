@@ -52,6 +52,8 @@ pub struct ProbeReport {
     pub api: Option<ApiLevel>,
     /// `ImplicitPolicyTarget`, when readable.
     pub implicit_policy_target: Option<String>,
+    /// Whether this login session is locked, per logind; `None` when unreadable.
+    pub session_locked: Option<bool>,
 }
 
 impl ProbeReport {
@@ -64,6 +66,7 @@ impl ProbeReport {
             agent_present: None,
             api: None,
             implicit_policy_target: None,
+            session_locked: None,
         }
     }
 }
@@ -97,6 +100,7 @@ pub async fn probe_on(connection: &Connection) -> ProbeReport {
             .map(|names| names.iter().any(|n| n.as_str() == BRIDGE_NAME));
     }
     report.daemon_running = unit_active(connection, "usbguard.service").await;
+    report.session_locked = super::session_lock::read_once(connection).await;
 
     if report.bridge_owned == Some(false) && report.bridge_activatable == Some(false) {
         report.state = AccessState::BridgeNotInstalled;

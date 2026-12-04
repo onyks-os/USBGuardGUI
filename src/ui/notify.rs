@@ -88,15 +88,26 @@ impl Notifier {
     }
 
     /// Announces devices that just appeared and are not authorized.
-    pub(super) fn announce(&self, devices: &[Device]) {
+    /// `while_locked`: they arrived while the session was locked and are
+    /// announced at unlock, without a quick action.
+    pub(super) fn announce(&self, devices: &[Device], while_locked: bool) {
         let Some(first) = devices.first() else {
             return;
         };
         let notification = if let [only] = devices {
-            let n = gio::Notification::new(&gettext("USB device blocked"));
+            let n = gio::Notification::new(&if while_locked {
+                gettext("USB device plugged in while locked")
+            } else {
+                gettext("USB device blocked")
+            });
             let input = only.attrs.declares_input();
             n.set_body(Some(&fill(
-                &if input {
+                &if while_locked {
+                    gettext(
+                        "“{device}” was plugged in while the session was locked and is not \
+                         authorized. Open the device list to decide.",
+                    )
+                } else if input {
                     gettext(
                         "“{device}” was plugged in and is not authorized. It declares a keyboard, \
                          mouse or other input interface; open the device list to decide.",
@@ -107,7 +118,7 @@ impl Notifier {
                 &[("device", &display_name(only))],
             )));
             // No one-click allow for a device that could type on its own.
-            if !input && self.actions.get() != Some(false) {
+            if !input && !while_locked && self.actions.get() != Some(false) {
                 n.add_button_with_target_value(
                     &gettext("Allow for this session"),
                     "app.allow-device",
@@ -118,11 +129,19 @@ impl Notifier {
         } else {
             let count = u32::try_from(devices.len()).unwrap_or(u32::MAX);
             let n = gio::Notification::new(&fill(
-                &ngettext(
-                    "{count} USB device blocked",
-                    "{count} USB devices blocked",
-                    count,
-                ),
+                &if while_locked {
+                    ngettext(
+                        "{count} USB device plugged in while locked",
+                        "{count} USB devices plugged in while locked",
+                        count,
+                    )
+                } else {
+                    ngettext(
+                        "{count} USB device blocked",
+                        "{count} USB devices blocked",
+                        count,
+                    )
+                },
                 &[("count", &count.to_string())],
             ));
             let names: Vec<String> = devices.iter().take(4).map(display_name).collect();

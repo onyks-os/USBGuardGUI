@@ -11,7 +11,9 @@ RUN echo '641de77d8f142cfd62a1a6f964ba67b20754d3337c480efb529d086075a06c9a  /tmp
     && cat /tmp/bootstrap-ca/usr/share/ca-certificates/mozilla/*.crt > /etc/ssl/certs/ca-certificates.crt \
     && rm -rf /tmp/bootstrap-ca /tmp/bootstrap-ca.deb
 
-RUN printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/20261001T000000Z/\nSuites: noble noble-updates noble-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\nCheck-Valid-Until: no\n' > /etc/apt/sources.list.d/ubuntu.sources \
+# The snapshot service has had outages of minutes: retry rather than fail the build.
+RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-retries \
+    && printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/20261001T000000Z/\nSuites: noble noble-updates noble-security\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\nCheck-Valid-Until: no\n' > /etc/apt/sources.list.d/ubuntu.sources \
     && apt-get -o APT::Update::Error-Mode=any update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         build-essential ca-certificates curl gettext libadwaita-1-dev libgtk-4-dev pkg-config xz-utils rpm python3 cpio \
