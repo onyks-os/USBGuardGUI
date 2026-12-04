@@ -54,9 +54,9 @@ def sha256(path):
         return hashlib.file_digest(content, "sha256").hexdigest()
 
 
-def recipe_digest(recipe, driver):
+def recipe_digest(recipe, *extra):
     digest = hashlib.sha256()
-    for path in [*sorted(recipe.iterdir()), driver]:
+    for path in [*sorted(recipe.iterdir()), *extra]:
         if not path.is_file() or path.is_symlink():
             raise ValueError(f"Unexpected recipe input: {path}")
         digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
@@ -94,6 +94,32 @@ def logged(command, log):
     if result.returncode:
         print("\n".join(log.read_text(errors="replace").splitlines()[-40:]), file=sys.stderr)
         raise RuntimeError(f"Command failed ({result.returncode}); see {log}")
+
+
+def builder_image(engine, image, recipe, output):
+    """Reuse the builder image cached for this exact recipe, or build it.
+
+    REPRODUCIBLE_IMAGE_CACHE names a registry repository; the tag is the digest
+    of the build context, so any recipe change misses the cache. The image only
+    saves the package downloads: both builds still run in it, offline, and must
+    agree. REPRODUCIBLE_IMAGE_PUSH=1 stores a freshly built image.
+    """
+    cache = os.environ.get("REPRODUCIBLE_IMAGE_CACHE")
+    cached = f"{cache}:{recipe_digest(recipe)}" if cache else None
+    if cached:
+        try:
+            logged([engine, "pull", "--platform=linux/amd64", cached], output / "builder-pull.log")
+        except RuntimeError:
+            print(f"No cached builder image {cached}; building it", flush=True)
+        else:
+            subprocess.check_output([engine, "tag", cached, image])
+            return cached
+    logged([engine, "build", "--platform=linux/amd64", "--file", str(recipe / "Containerfile"),
+            "--tag", image, str(recipe)], output / "builder.log")
+    if cached and os.environ.get("REPRODUCIBLE_IMAGE_PUSH") == "1":
+        subprocess.check_output([engine, "tag", image, cached])
+        logged([engine, "push", cached], output / "builder-push.log")
+    return "built"
 
 
 def container_command(engine, image, inputs, output, epoch, phase, vendor=None):
@@ -148,8 +174,7 @@ def main(argv=None):
         epoch, inputs / "recipe.tar")
     image = f"localhost/usbguard-gui-reproducible:{recipe_hash[:16]}"
     print(f"Source snapshot: {source_hash}; commit {revision}; modified={dirty}", flush=True)
-    logged([args.engine, "build", "--platform=linux/amd64", "--file", str(recipe / "Containerfile"),
-            "--tag", image, str(recipe)], output / "builder.log")
+    builder_source = builder_image(args.engine, image, recipe, output)
     image_id = subprocess.check_output(
         [args.engine, "image", "inspect", image, "--format", "{{.Id}}"]
     ).decode().strip()
@@ -182,7 +207,7 @@ def main(argv=None):
         "revision": revision, "modified_worktree": dirty,
         "source_date_epoch": epoch, "source_sha256": source_hash,
         "recipe_sha256": recipe_hash, "recipe_archive_sha256": recipe_archive_hash,
-        "builder_image": image_id,
+        "builder_image": image_id, "builder_image_source": builder_source,
         "flatpak_filename": flatpak_name, "flatpak_sha256": flatpak_digest,
         "flatpak_binary_sha256": flatpak_binary_digest,
         "arch_filename": arch_name, "arch_sha256": arch_digest,

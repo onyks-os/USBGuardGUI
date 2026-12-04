@@ -28,8 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The reproducible builder retries Ubuntu snapshot downloads, which failed
-  builds during a mirror outage.
+- The reproducible builder retries Ubuntu snapshot downloads, and CI and
+  releases reuse the builder image cached for the same recipe in the GitHub
+  container registry, so a snapshot-mirror outage no longer blocks every build.
 
 ## [0.3.0] - 2026-12-03
 
