@@ -12,7 +12,7 @@ documentation = "https://onyks-os.github.io/usbguard-gui/"
 keywords = ["usbguard", "usb", "security", "gtk4", "linux"]
 categories = ["gui"]
 exclude = [
-    "docs/", ".github/", "SESSION_HANDOFF.md",
+    "docs/", ".github/",
     "scripts/clean-install-*", "scripts/verify-clean-install.py", "tests/test_clean_install*.py",
 ]
 
