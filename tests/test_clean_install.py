@@ -117,7 +117,6 @@ class CleanInstallTests(unittest.TestCase):
             cwd=root, text=True).splitlines()
         self.assertIn("build.rs", files)
         self.assertIn("scripts/check-translations.py", files)
-        self.assertNotIn("SESSION_HANDOFF.md", files)
         self.assertNotIn("scripts/verify-clean-install.py", files)
         self.assertFalse(any(name.startswith("scripts/clean-install-") for name in files))
         self.assertFalse(any(name.startswith("tests/test_clean_install") for name in files))

@@ -35,7 +35,7 @@ and experimental background-close timing. The follow-up below records the
 controlled comparison and exact guest version.
 
 Raw diagnostics and preliminary six-case reports remain under ignored `target/`;
-SESSION_HANDOFF.md records their paths and the exact candidate identity.
+The maintainer's local notes record their paths and the exact candidate identity.
 
 ## Controlled follow-up
 
