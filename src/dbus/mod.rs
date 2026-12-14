@@ -10,6 +10,7 @@
 //! | `supervisor`  | Restart and reconnection with backoff (§5.5)              |
 //! | `commands`    | Cancellable user operations (§5.7)                        |
 //! | `diagnostics` | The access probe sequence (§4.2)                          |
+//! | `session_lock`| The login session's lock state, from logind               |
 //!
 //! Depends on `model` and `rules`, never on the interface.
 
@@ -20,6 +21,7 @@ pub mod commands;
 pub mod diagnostics;
 pub mod errors;
 pub mod proxies;
+pub mod session_lock;
 pub mod supervisor;
 pub mod worker;
 

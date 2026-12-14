@@ -5,7 +5,7 @@ use super::*;
 fn bounded_history_round_trips_and_exports_no_device_identifiers() {
     let mut history = History::default();
     for _ in 0..250 {
-        history.record_inserted();
+        history.record_inserted(false);
         history.record_gap();
     }
     assert_eq!(history.events.len(), CAPACITY);
@@ -32,7 +32,7 @@ fn malformed_persisted_history_is_ignored_and_repeated_gaps_are_coalesced() {
         history.events.last().unwrap().kind,
         EventKind::ConnectionGap
     );
-    history.record_inserted();
+    history.record_inserted(false);
     history.record_burst_gap();
     history.record_burst_gap();
     assert_eq!(history.events.len(), 4);

@@ -17,19 +17,19 @@ package pulls in USBGuard and its D-Bus bridge.
 === "Fedora / RHEL"
 
     ```bash
-    sudo dnf install ./usbguard-gui-0.3.0-1.x86_64.rpm
+    sudo dnf install ./usbguard-gui-0.4.0-1.x86_64.rpm
     ```
 
 === "Debian / Ubuntu"
 
     ```bash
-    sudo apt install ./usbguard-gui_0.3.0-1_amd64.deb
+    sudo apt install ./usbguard-gui_0.4.0-1_amd64.deb
     ```
 
 === "Arch"
 
     ```bash
-    sudo pacman -U ./usbguard-gui-0.3.0-1-x86_64.pkg.tar.zst
+    sudo pacman -U ./usbguard-gui-0.4.0-1-x86_64.pkg.tar.zst
     ```
 
     Or build the community [AUR package](https://aur.archlinux.org/packages/usbguard-gui),
@@ -38,7 +38,7 @@ package pulls in USBGuard and its D-Bus bridge.
 === "Flatpak"
 
     ```bash
-    flatpak install --user ./usbguard-gui-0.3.0.flatpak
+    flatpak install --user ./usbguard-gui-0.4.0.flatpak
     ```
 
     The Flatpak does not contain USBGuard: install `usbguard` (and, on Fedora, `usbguard-dbus`)

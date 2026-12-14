@@ -217,6 +217,14 @@ pub fn format_report(report: &ProbeReport, distro: Distro) -> String {
             describe_api(Some(api)).trim_start_matches("USBGuard D-Bus API: "),
         );
     }
+    line(
+        &mut out,
+        "Session lock state",
+        match report.session_locked {
+            Some(_) => "readable (devices plugged in while locked wait for unlock)",
+            None => "unknown (devices are announced at once, even while locked)",
+        },
+    );
     let _ = writeln!(out, "\nResult: {}", report.state);
     if let Some(r) = remedy(&report.state, distro) {
         let _ = writeln!(out, "\n{}", r.explanation);

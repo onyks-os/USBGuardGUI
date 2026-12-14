@@ -77,6 +77,7 @@ fn gui_application_contracts() {
     super::diagnostic_dialog::tests::exercise(&app, &backend);
     super::autostart::tests::exercise();
     super::window::tests::exercise(&app, &backend);
+    super::window::tests::exercise_session_lock(&app);
     pump();
 }
 

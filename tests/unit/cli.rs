@@ -67,9 +67,11 @@ fn report_includes_the_remedy() {
         agent_present: Some(true),
         api: None,
         implicit_policy_target: None,
+        session_locked: Some(false),
     };
     let text = format_report(&report, Distro::Fedora);
     assert!(text.contains("not installed"));
+    assert!(text.contains("wait for unlock"));
     assert!(text.contains("$ sudo dnf install usbguard-dbus"));
 }
 
@@ -95,9 +97,11 @@ fn reports_distinguish_activated_unknown_and_inactive_states() {
             agent_present: Some(false),
             api: Some(ApiLevel::Before1_1),
             implicit_policy_target: None,
+            session_locked: None,
         };
         let text = format_report(&report, Distro::Unknown);
         assert!(text.contains(expected));
+        assert!(text.contains("announced at once"));
         assert!(text.contains("not active"));
         assert!(text.contains("none detected"));
         assert!(text.contains("older than 1.1.0"));

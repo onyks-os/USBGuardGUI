@@ -129,6 +129,9 @@ jobs:
     name: Reproducible Linux GUI binary and all package formats
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write   # store the builder image; only pushes to main do
     env:
       CONTAINER_ENGINE: docker
     steps:
@@ -139,7 +142,15 @@ jobs:
         run: scripts/ci-apt-update.sh && sudo apt-get install -y --no-install-recommends python3-yaml
       - name: Test the reproducibility checker
         run: make test-reproducible
+      - name: Log in to the builder image cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Compare two clean offline builds
+        env:
+          # Reuse the image built for this exact recipe; download only on a miss.
+          REPRODUCIBLE_IMAGE_CACHE: ghcr.io/onyks-os/usbguardgui-reproducible-builder
+          REPRODUCIBLE_IMAGE_PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '1' || '0' }}
         run: make reproducible
       - name: Upload comparison and build logs
         if: always()

@@ -12,6 +12,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- Devices plugged in while the session is locked are no longer announced on
+  the lock screen. After unlock, one notification lists those still present
+  and not allowed, marked *plugged in while locked*, without a quick action;
+  the event history records them the same way. The lock state is read from
+  systemd-logind (`LockedHint`), which GNOME and KDE Plasma keep current.
+- `--diagnose` reports whether the session lock state can be read. Where it
+  cannot, devices are announced at once, as before.
+- The Flatpak may talk to `org.freedesktop.login1` on the system bus, to read
+  the lock state.
+
+### Changed
+
+- The reproducible builder retries Ubuntu snapshot downloads, and CI and
+  releases reuse the builder image cached for the same recipe in the GitHub
+  container registry, so a snapshot-mirror outage no longer blocks every build.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
@@ -252,7 +272,8 @@ The first release.
 - `docs/architecture.md`: `listRules` takes a label filter, not a query — `""` lists every rule,
   `"match"` would have listed none. Found by introspection before any code depended on it.
 
-[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.1.2...v0.2.0

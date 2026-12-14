@@ -81,6 +81,9 @@ pub enum UiEvent {
     /// A large burst was replaced by a fresh snapshot; intermediate events
     /// may have been missed by the local history.
     ObservationGap,
+    /// The login session was locked (`true`) or unlocked (`false`), or its
+    /// lock state cannot be read (`None`).
+    SessionLocked(Option<bool>),
 }
 
 #[cfg(test)]

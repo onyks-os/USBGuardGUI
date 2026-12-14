@@ -1537,6 +1537,15 @@ notification.
 Notifications are rate-limited and coalesced on the same window as §5.4: a hub
 insertion produces one summary notification, not thirty.
 
+**Locked session (0.4.0):** `dbus/session_lock.rs` follows logind's `LockedHint`
+for the caller's session (found through `/org/freedesktop/login1/session/auto`)
+and reports it as `UiEvent::SessionLocked`. While locked, insertions are recorded
+in the history as *inserted while locked* and held; on unlock, those still
+present and not allowed get one notification without a quick action. If the
+state cannot be read, or the watcher ends, the event carries `None` and
+announcements behave as before; anything held is released at once. `--diagnose`
+reports whether the state is readable.
+
 ### 9.6 System Tray and Background Mode
 
 The fixed first-party `StatusNotifierItem` and D-Bus menu interfaces run on
@@ -2045,7 +2054,9 @@ No `--filesystem` permission of any kind is requested, consistently with §1.1.
 **As implemented** (`packaging/io.github.onyks_os.UsbguardGui.yaml`): the tray
 and notification permissions above are left out until those features exist,
 and `--system-talk-name=org.freedesktop.systemd1` is added, because
-`--diagnose` asks systemd whether `usbguard.service` is active. Two behaviours
+`--diagnose` asks systemd whether `usbguard.service` is active, and (0.4.0)
+`--system-talk-name=org.freedesktop.login1`, to read the session's
+`LockedHint` (§9.5). Two behaviours
 change inside the sandbox: the distribution is read from the host's
 `/run/host/os-release`, and probe 3 reports the Polkit agent as *unknown*,
 since `/proc` there shows only the sandbox's own processes.

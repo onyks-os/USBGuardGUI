@@ -140,6 +140,28 @@
   </branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-04" type="stable">
+      <description>
+        <p>Devices plugged in while the screen is locked.</p>
+        <p xml:lang="pt_BR">Dispositivos conectados com a tela bloqueada.</p>
+        <p xml:lang="it">Dispositivi collegati mentre lo schermo è bloccato.</p>
+        <p xml:lang="fr">Périphériques branchés pendant que l’écran est verrouillé.</p>
+        <ul>
+          <li>No notification on the lock screen: after unlock, one notification lists the devices that arrived, without a quick action</li>
+          <li xml:lang="pt_BR">Nenhuma notificação na tela de bloqueio: após o desbloqueio, uma única notificação lista os dispositivos que chegaram, sem ação rápida</li>
+          <li xml:lang="it">Nessuna notifica sulla schermata di blocco: dopo lo sblocco, una sola notifica elenca i dispositivi arrivati, senza azione rapida</li>
+          <li xml:lang="fr">Aucune notification sur l’écran de verrouillage : après le déverrouillage, une seule notification liste les périphériques arrivés, sans action rapide</li>
+          <li>The event history marks devices plugged in while locked</li>
+          <li xml:lang="pt_BR">O histórico de eventos marca os dispositivos conectados com a tela bloqueada</li>
+          <li xml:lang="it">La cronologia degli eventi segnala i dispositivi collegati a schermo bloccato</li>
+          <li xml:lang="fr">L’historique des événements signale les périphériques branchés pendant le verrouillage</li>
+          <li>The diagnostics report whether the lock state can be read</li>
+          <li xml:lang="pt_BR">O diagnóstico informa se o estado de bloqueio pode ser lido</li>
+          <li xml:lang="it">La diagnostica indica se lo stato di blocco è leggibile</li>
+          <li xml:lang="fr">Le diagnostic indique si l’état de verrouillage peut être lu</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-03" type="stable">
       <description>
         <p>Recognizes devices that act as a keyboard or mouse.</p>

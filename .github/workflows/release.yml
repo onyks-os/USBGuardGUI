@@ -73,6 +73,9 @@ jobs:
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write   # store the builder image on a cache miss
     env:
       CONTAINER_ENGINE: docker
     steps:
@@ -81,8 +84,17 @@ jobs:
           persist-credentials: false
       - name: Install manifest parser for unit tests
         run: scripts/ci-apt-update.sh && sudo apt-get install -y --no-install-recommends python3-yaml
+      - name: Log in to the builder image cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Verify the reproducibility checker
+        run: make test-reproducible
       - name: Verify two clean offline builds
-        run: make test-reproducible reproducible
+        env:
+          REPRODUCIBLE_IMAGE_CACHE: ghcr.io/onyks-os/usbguardgui-reproducible-builder
+          REPRODUCIBLE_IMAGE_PUSH: "1"
+        run: make reproducible
       - name: Stage the verified binary and its reproduction inputs
         run: |
           mkdir -p dist
