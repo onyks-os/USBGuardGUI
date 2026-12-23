@@ -5,11 +5,12 @@
 //! background mode without an invisible icon. No second D-Bus stack is needed.
 
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use async_channel::Sender;
 use futures_util::StreamExt;
 use gettextrs::gettext;
+use gtk::{gdk_pixbuf, gio, glib};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 use zbus::{Connection, ObjectPath, OwnedVariant, Type, Variant, fdo};
@@ -25,6 +26,47 @@ type Properties = HashMap<String, OwnedVariant>;
 type Pixmaps = Vec<(i32, i32, Vec<u8>)>;
 type ToolTip = (String, Pixmaps, String, String);
 type MenuEvent = (i32, String, OwnedVariant, u32);
+
+const ICON_SVG: &[u8] =
+    include_bytes!("../../data/icons/hicolor/scalable/apps/io.github.onyks_os.UsbguardGui.svg");
+/// The full-colour icon, for hosts that cannot find `IconName` in their theme
+/// (a theme without it, or the icon installed only in the user's data dir).
+static ICON_PIXMAPS: LazyLock<Pixmaps> = LazyLock::new(icon_pixmaps);
+
+fn icon_pixmaps() -> Pixmaps {
+    [22, 48]
+        .into_iter()
+        .filter_map(|size| {
+            let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_static(ICON_SVG));
+            gdk_pixbuf::Pixbuf::from_stream_at_scale(
+                &stream,
+                size,
+                size,
+                true,
+                None::<&gio::Cancellable>,
+            )
+            .ok()
+        })
+        .map(|pixbuf| argb32(&pixbuf))
+        .collect()
+}
+
+/// A pixbuf as the protocol's ARGB32 in network byte order.
+fn argb32(pixbuf: &gdk_pixbuf::Pixbuf) -> (i32, i32, Vec<u8>) {
+    let (width, height) = (pixbuf.width(), pixbuf.height());
+    let stride = usize::try_from(pixbuf.rowstride()).unwrap_or(0);
+    let channels = usize::try_from(pixbuf.n_channels()).unwrap_or(0);
+    let bytes = pixbuf.read_pixel_bytes();
+    let mut argb = Vec::new();
+    for y in 0..usize::try_from(height).unwrap_or(0) {
+        for x in 0..usize::try_from(width).unwrap_or(0) {
+            let p = &bytes[y * stride + x * channels..][..channels];
+            let alpha = if pixbuf.has_alpha() { p[3] } else { u8::MAX };
+            argb.extend([alpha, p[0], p[1], p[2]]);
+        }
+    }
+    (width, height, argb)
+}
 
 /// What the tray asks the GTK side to do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,7 +192,7 @@ impl Item {
     }
     #[zbus(property)]
     fn icon_pixmap(&self) -> Pixmaps {
-        Vec::new()
+        ICON_PIXMAPS.clone()
     }
     #[zbus(property)]
     fn overlay_icon_name(&self) -> &'static str {

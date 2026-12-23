@@ -432,6 +432,44 @@ polkit = "*"
                         self.assertEqual(report["recipe_archive_sha256"],
                                          reproducible.sha256(output / "inputs/recipe.tar"))
 
+    def test_builder_image_cache_is_keyed_by_recipe_and_falls_back_to_building(self):
+        with tempfile.TemporaryDirectory() as directory:
+            recipe = Path(directory) / "recipe"
+            recipe.mkdir()
+            (recipe / "Containerfile").write_text("FROM fixed-digest")
+            key = reproducible.recipe_digest(recipe)
+            cases = [
+                ({}, None, "built", ["build"]),
+                ({"REPRODUCIBLE_IMAGE_CACHE": "ghcr.io/o/b"}, None, f"ghcr.io/o/b:{key}", ["pull"]),
+                ({"REPRODUCIBLE_IMAGE_CACHE": "ghcr.io/o/b"}, "pull", "built", ["pull", "build"]),
+                ({"REPRODUCIBLE_IMAGE_CACHE": "ghcr.io/o/b", "REPRODUCIBLE_IMAGE_PUSH": "1"}, "pull",
+                 "built", ["pull", "build", "push"]),
+            ]
+            for env, failing, expected, steps in cases:
+                with self.subTest(env=env, failing=failing):
+                    seen = []
+
+                    def fake_logged(command, _log, *, seen=seen, failing=failing):
+                        seen.append(command[1])
+                        if command[1] == failing:
+                            raise RuntimeError("manifest unknown")
+
+                    with patch.dict(os.environ, env, clear=False), \
+                            patch.object(reproducible, "logged", side_effect=fake_logged), \
+                            patch.object(reproducible.subprocess, "check_output") as tag, \
+                            contextlib.redirect_stdout(io.StringIO()):
+                        for name in ("REPRODUCIBLE_IMAGE_CACHE", "REPRODUCIBLE_IMAGE_PUSH"):
+                            if name not in env:
+                                os.environ.pop(name, None)
+                        self.assertEqual(
+                            reproducible.builder_image("docker", "local:tag", recipe, Path(directory)),
+                            expected)
+                    self.assertEqual(seen, steps)
+                    if "push" in steps:
+                        tag.assert_called_once_with(["docker", "tag", "local:tag", f"ghcr.io/o/b:{key}"])
+            (recipe / "Containerfile").write_text("FROM another-digest")
+            self.assertNotEqual(key, reproducible.recipe_digest(recipe))
+
 
 if __name__ == "__main__":
     unittest.main()

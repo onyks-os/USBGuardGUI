@@ -93,6 +93,10 @@ struct State {
     denials: Denials,
     history: History,
     ops: HashMap<OperationId, (PendingOperation, OpKind)>,
+    /// The login session's lock state; `None` while unknown or unreadable.
+    locked: Option<bool>,
+    /// Devices that arrived while locked, announced once at unlock.
+    arrived_while_locked: Vec<DeviceId>,
 }
 
 struct Inner {
@@ -252,6 +256,8 @@ impl MainWindow {
                 denials: Denials::default(),
                 history,
                 ops: HashMap::new(),
+                locked: None,
+                arrived_while_locked: Vec::new(),
             }),
             ui_tx,
             app: app.clone(),
@@ -524,6 +530,17 @@ impl MainWindow {
         if new.is_empty() {
             return;
         }
+        // Nobody can answer while the session is locked, and the lock screen
+        // is no place for an action button: hold them until unlock.
+        if self.0.state.borrow().locked == Some(true) {
+            let mut state = self.0.state.borrow_mut();
+            for device in &new {
+                if !state.arrived_while_locked.contains(&device.id) {
+                    state.arrived_while_locked.push(device.id);
+                }
+            }
+            return;
+        }
         if self.0.window.is_visible() && self.0.window.is_active() {
             let text = if let [only] = new.as_slice() {
                 match only
@@ -552,7 +569,30 @@ impl MainWindow {
             };
             self.toast(&text);
         } else {
-            self.0.notifier.announce(&new);
+            self.0.notifier.announce(&new, false);
+        }
+    }
+
+    /// The session lock changed. Leaving the locked state, for unlock or because
+    /// the state became unreadable, announces what arrived meanwhile and is
+    /// still connected and not allowed, without a quick action.
+    fn session_lock_changed(&self, locked: Option<bool>) {
+        let arrived = {
+            let mut state = self.0.state.borrow_mut();
+            let was_locked = std::mem::replace(&mut state.locked, locked) == Some(true);
+            if !was_locked || locked == Some(true) {
+                return;
+            }
+            let ids = std::mem::take(&mut state.arrived_while_locked);
+            state
+                .devices
+                .sorted()
+                .into_iter()
+                .filter(|d| ids.contains(&d.id) && d.target != Target::Allow)
+                .collect::<Vec<_>>()
+        };
+        if !arrived.is_empty() && self.0.config.notify_inserted() {
+            self.0.notifier.announce(&arrived, true);
         }
     }
 
@@ -1092,7 +1132,10 @@ impl MainWindow {
                 self.refresh_devices();
                 if let Some(before) = before {
                     let after = self.0.state.borrow().devices.sorted();
-                    self.record_history(|history| record_device_diff(history, &before, &after));
+                    let locked = self.0.state.borrow().locked == Some(true);
+                    self.record_history(|history| {
+                        record_device_diff(history, &before, &after, locked);
+                    });
                     let before_ids: Vec<_> = before.iter().map(|device| device.id).collect();
                     self.announce_new(&before_ids);
                 }
@@ -1111,13 +1154,14 @@ impl MainWindow {
             }
             UiEvent::DeviceBatch(batch) => {
                 let before = self.0.state.borrow().devices.sorted();
+                let locked = self.0.state.borrow().locked == Some(true);
                 self.0.state.borrow_mut().devices.apply(batch.clone());
                 let after = self.0.state.borrow().devices.sorted();
                 self.refresh_devices();
                 self.record_history(|history| {
                     for delta in &batch {
                         if delta.observed_insert {
-                            history.record_inserted();
+                            history.record_inserted(locked);
                         }
                         if delta.observed_remove {
                             history.record_removed();
@@ -1134,6 +1178,7 @@ impl MainWindow {
                 self.0.policy.set_error(&i18n::app_error(&err));
             }
             UiEvent::InvalidateRuleCache => self.mark_rules_stale(),
+            UiEvent::SessionLocked(locked) => self.session_lock_changed(locked),
             UiEvent::ParameterChanged { name, value } => self.parameter_changed(&name, &value),
             UiEvent::DaemonException { reason, .. } => {
                 self.toast(&fill(
@@ -1246,7 +1291,7 @@ impl MainWindow {
     }
 }
 
-fn record_device_diff(history: &mut History, before: &[Device], after: &[Device]) {
+fn record_device_diff(history: &mut History, before: &[Device], after: &[Device], locked: bool) {
     for old in before {
         match after.iter().find(|new| new.id == old.id) {
             None => history.record_removed(),
@@ -1256,7 +1301,7 @@ fn record_device_diff(history: &mut History, before: &[Device], after: &[Device]
     }
     for new in after {
         if !before.iter().any(|old| old.id == new.id) {
-            history.record_inserted();
+            history.record_inserted(locked);
         }
     }
 }

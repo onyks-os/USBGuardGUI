@@ -177,9 +177,14 @@ cmp downloaded-usbguard-gui target/reproducible/first/usbguard-gui
 ```
 
 The report records the binary, source, and recipe digests, the source commit and
-its timestamp, and the builder image ID used in that run. The local image ID is
-a receipt, not a pullable image reference; rebuild the image from the frozen
-recipe. Image layers themselves are not claimed reproducible.
+its timestamp, and the builder image ID used in that run. Locally the image is
+always rebuilt from the frozen recipe. CI and the release workflow reuse an image
+stored in `ghcr.io/onyks-os/usbguardgui-reproducible-builder`, tagged with the
+digest of the recipe it was built from (`builder_image_source` in the report),
+so that a slow or unavailable Ubuntu snapshot mirror does not block every build;
+only pushes to `main` and release tags store one. The image holds the toolchain
+and system packages, not the result: both builds still run in it offline and must
+agree. Image layers themselves are not claimed reproducible.
 
 The guarantee is scoped to this recipe and target. Builds on a different host
 distribution without the pinned container need not match. The binary dynamically

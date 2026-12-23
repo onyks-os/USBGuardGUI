@@ -30,7 +30,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 
-use crate::dbus::{Client, diagnostics, supervisor};
+use crate::dbus::{Client, diagnostics, session_lock, supervisor};
 use crate::model::{DeviceId, Parameter, UiEvent};
 use crate::runtime::runtime;
 use config::Config;
@@ -174,6 +174,7 @@ fn build(app: &adw::Application, config: Config) -> MainWindow {
     // Producer: Tokio side. It runs in background mode too: that is what
     // lets insertions be announced with no window open.
     supervisor::start(ui_tx.clone());
+    session_lock::start(ui_tx.clone());
 
     // The probe runs once the window is on screen, so any Polkit prompt it
     // causes is attributable to a window the user can see (§4.2).

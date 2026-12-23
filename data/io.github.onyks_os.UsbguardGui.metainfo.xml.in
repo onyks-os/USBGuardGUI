@@ -93,6 +93,16 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.4.0" date="2026-12-04" type="stable">
+      <description>
+        <p>Devices plugged in while the screen is locked.</p>
+        <ul>
+          <li>No notification on the lock screen: after unlock, one notification lists the devices that arrived, without a quick action</li>
+          <li>The event history marks devices plugged in while locked</li>
+          <li>The diagnostics report whether the lock state can be read</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-03" type="stable">
       <description>
         <p>Recognizes devices that act as a keyboard or mouse.</p>

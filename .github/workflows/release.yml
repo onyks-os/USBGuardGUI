@@ -56,7 +56,7 @@ jobs:
       # gettext: msgfmt compiles the translations the packages install.
       - name: Install GTK development packages and gettext
         run: scripts/ci-apt-update.sh && sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev gettext
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
       - name: Build the binary and the .crate
@@ -73,6 +73,9 @@ jobs:
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write   # store the builder image on a cache miss
     env:
       CONTAINER_ENGINE: docker
     steps:
@@ -81,8 +84,17 @@ jobs:
           persist-credentials: false
       - name: Install manifest parser for unit tests
         run: scripts/ci-apt-update.sh && sudo apt-get install -y --no-install-recommends python3-yaml
+      - name: Log in to the builder image cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Verify the reproducibility checker
+        run: make test-reproducible
       - name: Verify two clean offline builds
-        run: make test-reproducible reproducible
+        env:
+          REPRODUCIBLE_IMAGE_CACHE: ghcr.io/onyks-os/usbguardgui-reproducible-builder
+          REPRODUCIBLE_IMAGE_PUSH: "1"
+        run: make reproducible
       - name: Stage the verified binary and its reproduction inputs
         run: |
           mkdir -p dist
@@ -166,7 +178,7 @@ jobs:
           inputs: dist/*
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             dist/*
@@ -203,7 +215,7 @@ jobs:
       # cargo publish builds the packaged crate once more to verify it.
       - name: Install GTK development packages and gettext
         run: scripts/ci-apt-update.sh && sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev gettext
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
       - name: Authenticate with Trusted Publishing

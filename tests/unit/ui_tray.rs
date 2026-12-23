@@ -173,10 +173,19 @@ async fn native_and_sandbox_registration_export_compatible_interfaces() {
                 .as_str(),
             MENU_PATH
         );
+        // The full-colour icon travels too, for hosts whose theme lacks it.
+        let pixmaps = item.get_property::<Pixmaps>("IconPixmap").await.unwrap();
         assert_eq!(
-            item.get_property::<Pixmaps>("IconPixmap").await.unwrap(),
-            [] as [(i32, i32, std::vec::Vec<u8>); 0]
+            pixmaps.iter().map(|(w, h, _)| (*w, *h)).collect::<Vec<_>>(),
+            [(22, 22), (48, 48)]
         );
+        for (size, _, argb) in &pixmaps {
+            let side = usize::try_from(*size).unwrap();
+            assert_eq!(argb.len(), side * side * 4);
+            assert_eq!(argb[0], 0, "the corner outside the shield is transparent");
+            let centre = (side / 2 * side + side / 2) * 4;
+            assert_eq!(argb[centre], u8::MAX, "the shield is opaque");
+        }
         for property in ["OverlayIconPixmap", "AttentionIconPixmap"] {
             assert_eq!(
                 item.get_property::<Pixmaps>(property).await.unwrap(),
@@ -418,4 +427,21 @@ async fn watcher_restart_registers_the_existing_item_again() {
     .unwrap();
     assert_eq!(*registrations.lock().unwrap(), [original]);
     handle.connection.close().await.unwrap();
+}
+
+#[test]
+fn pixbufs_become_argb32_in_network_order() {
+    use gtk::gdk_pixbuf::{Colorspace, Pixbuf};
+    for alpha in [true, false] {
+        let pixbuf = Pixbuf::new(Colorspace::Rgb, alpha, 8, 3, 2).unwrap();
+        pixbuf.fill(0x1122_3344);
+        let (width, height, argb) = argb32(&pixbuf);
+        assert_eq!((width, height), (3, 2));
+        let first = if alpha {
+            [0x44, 0x11, 0x22, 0x33]
+        } else {
+            [0xff, 0x11, 0x22, 0x33]
+        };
+        assert_eq!(argb, first.repeat(6));
+    }
 }
