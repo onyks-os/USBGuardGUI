@@ -140,7 +140,7 @@
   </branding>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.4.0" date="2026-12-04" type="stable">
+    <release version="0.4.0" date="2026-12-23" type="stable">
       <description>
         <p>Devices plugged in while the screen is locked.</p>
         <p xml:lang="pt_BR">Dispositivos conectados com a tela bloqueada.</p>
@@ -162,7 +162,7 @@
         </ul>
       </description>
     </release>
-    <release version="0.3.0" date="2026-12-03" type="stable">
+    <release version="0.3.0" date="2026-12-23" type="stable">
       <description>
         <p>Recognizes devices that act as a keyboard or mouse.</p>
         <p xml:lang="pt_BR">Reconhece dispositivos que agem como teclado ou mouse.</p>

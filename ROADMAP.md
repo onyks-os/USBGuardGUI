@@ -56,8 +56,8 @@ The feature scope agreed for 0.2 is complete. 0.3.0 and 0.4.0 shipped both
 **0.2.1** (2026-11-27) is the first maintenance release: Brazilian Portuguese,
 completed Italian and French catalogues, the USBGuard #636 warning and dependency updates;
 see its [release verification](docs/verification.md#stable-021-release-verification-2026-11-27).
-**0.3.0** (2026-12-03) marks input (HID) devices, confirms before allowing them and adds the
-keyboard-recovery how-to. **0.4.0** (2026-12-04) holds notices for devices plugged in while the
+**0.3.0** (2026-12-23) marks input (HID) devices, confirms before allowing them and adds the
+keyboard-recovery how-to. **0.4.0** (2026-12-23) holds notices for devices plugged in while the
 session is locked until unlock; see [release verification](docs/verification.md).
 
 ---
@@ -233,8 +233,8 @@ explicit at every step.
 | **0.1.2** | Released | Authentication-cancellation crash fix, reconnect backoff, inconclusive-write handling, log privacy, per-file core coverage, reproducible binaries and all package formats. |
 | **0.2.0** | Released 2026-10-26 | Rule/device preview, device details, private local event history and desktop quality; zbus 6.1, direct SNI/menu and Rust 1.89; four clean-system daemon/Polkit checks; >=98% production line coverage, GTK included. Includes the already-merged French catalogues and license/source/CI maintenance. |
 | **0.2.1** | Released 2026-11-27 | Brazilian Portuguese; Italian/French catalogues completed; USBGuard #636 runtime-rule warning; gettext-independent AppStream tags; CI on Ubuntu 24.04 with a >=95% coverage gate; dependency updates including rustix 1.1.6 (RUSTSEC-2026-0486). |
-| **0.3.0** | Released 2026-12-03 | Input (HID) devices marked in the list, details and notifications; confirmation before allowing them and no one-click notification allow; keyboard-recovery how-to; coverage gate 90%; AUR package credited and Arch dependencies corrected. |
-| **0.4.0** | Current stable; released 2026-12-04 | Devices plugged in while the session is locked: no notice on the lock screen, one notice after unlock marked *plugged in while locked*, history entry; lock state from logind `LockedHint`, reported by `--diagnose`; Flatpak may read logind; reproducible builder retries snapshot downloads. |
+| **0.3.0** | Released 2026-12-23 | Input (HID) devices marked in the list, details and notifications; confirmation before allowing them and no one-click notification allow; keyboard-recovery how-to; coverage gate 90%; AUR package credited and Arch dependencies corrected. |
+| **0.4.0** | Current stable; released 2026-12-23 | Devices plugged in while the session is locked: no notice on the lock screen, one notice after unlock marked *plugged in while locked*, history entry; lock state from logind `LockedHint`, reported by `--diagnose`; Flatpak may read logind; reproducible builder retries snapshot downloads. |
 
 The old “v0.2.0 scope” above is historical: those policy actions shipped in
 0.1.0. The new 0.2.0 target contains the post-0.1.2 dependency and validation work
