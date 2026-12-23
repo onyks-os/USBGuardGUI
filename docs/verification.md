@@ -672,3 +672,48 @@ the bare binary SHA256 is
 `a390d74c49692f3c46950704946c1ec4944b6413edc6c6711bf14db0d3c13f44`.
 The local receipt is `target/release-0.2.1-published/local-verification.json`
 (an ignored build output, not required to build the project).
+
+## Stable 0.3.0 and 0.4.0 release verification (2026-12-23)
+
+[0.3.0](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.3.0) and
+[0.4.0](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.4.0) are published
+and available on crates.io ([0.3.0](https://crates.io/crates/usbguard-gui/0.3.0),
+[0.4.0](https://crates.io/crates/usbguard-gui/0.4.0)). Both were tagged the same day:
+from 2026-12-03 to 2026-12-09 the `snapshot.ubuntu.com` mirror answered with 503
+errors or too slowly for the reproducible job, which held 0.3.0. 0.4.0 added the
+cached builder image described above.
+
+- 0.3.0: `v0.3.0-rc.1` and `v0.3.0` target `b73aa6823f55a836307f7740b80de75e55f7023c`.
+  [Integrated CI](https://github.com/onyks-os/USBGuardGUI/actions/runs/48321838937)
+  ran on `e8684f9`, which only removes a handoff note from the tree;
+  [candidate](https://github.com/onyks-os/USBGuardGUI/actions/runs/51449756824) and
+  [stable](https://github.com/onyks-os/USBGuardGUI/actions/runs/51454017805) releases
+  completed successfully, including crate publication.
+- 0.4.0: `v0.4.0-rc.1` and `v0.4.0` target `a75ebed4f5c557f5d9f4359ecbc3697bb81fe5cd`.
+  [Integrated CI](https://github.com/onyks-os/USBGuardGUI/actions/runs/51459225991),
+  [candidate](https://github.com/onyks-os/USBGuardGUI/actions/runs/51460291757) and
+  [stable](https://github.com/onyks-os/USBGuardGUI/actions/runs/51462354233) releases
+  completed successfully; both release builds reused the cached builder image.
+- The pinned GNOME 50 runtime commit
+  `ac43a2a40ddb855048f7d8e42c1cfd6ae2d0ad7d88b09939f5dc371a3735f464` was still
+  served by Flathub before tagging.
+- Local verification checked 13 artifact checksums and 14 Sigstore signatures for
+  each candidate and stable release, each against its own `release.yml@refs/tags/…`
+  identity. Binary, RPM, DEB, Arch package, Flatpak and crate are byte-identical to
+  the candidate artifacts. Only metadata differs: the SBOM (serial number, timestamp,
+  temporary directory name) and, for 0.3.0, the builder image ID recorded in
+  `reproducible-build.json`, since that image was built anew for each release.
+  Each crate's SHA256 equals the checksum crates.io reports.
+- The RPMs install the `fr`, `it` and `pt_BR` catalogues.
+- Application line coverage, GUI included, against the >=90% gate: **5364/5499
+  (97.5450%)** on the 0.3.0 pull request and **5484/5632 (97.3722%)** on the 0.4.0
+  pull request.
+- Scope: no installed-package acceptance run in a disposable guest and no session on
+  GNOME or KDE Plasma were repeated. The HID marking, the locked-session hold and the
+  tray icon pixmaps are covered by the CI unit and GUI suites (xvfb, private D-Bus
+  with a fake logind and a fake tray watcher), not by a real desktop.
+
+| Release | RPM SHA256 | Bare binary SHA256 |
+| --- | --- | --- |
+| 0.3.0 | `2e5ab588df2484c1fdd4870082d44bd279c5e5284aab9c8c32baffad6e0e5d8c` | `cb633e64761a391605cbe091bddc18063e492b065cdc7e986ca5af310483c6cd` |
+| 0.4.0 | `13bbd0021e33303d532a39ccaa72a1c5238a37f4dde484fb6f8c90dc727179e9` | `fedad93260ad312a74663fed04c3390839bbf108a52ad622892b250ca26d9860` |
