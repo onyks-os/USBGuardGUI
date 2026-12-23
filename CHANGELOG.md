@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Flatpak may talk to `org.freedesktop.login1` on the system bus, to read
   the lock state.
 
+### Fixed
+
+- The status icon also sends the full-colour icon as pixels, so tray hosts
+  whose icon theme lacks it (for example Papirus, with the icon installed only
+  in the user's data directory) no longer show an empty item (#86).
+
 ### Changed
 
 - The reproducible builder retries Ubuntu snapshot downloads, and CI and
