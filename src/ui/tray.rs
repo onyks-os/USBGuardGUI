@@ -32,6 +32,29 @@ const ICON_SVG: &[u8] =
 /// The full-colour icon, for hosts that cannot find `IconName` in their theme
 /// (a theme without it, or the icon installed only in the user's data dir).
 static ICON_PIXMAPS: LazyLock<Pixmaps> = LazyLock::new(icon_pixmaps);
+/// The `IconName` sent to the tray host, chosen once from the desktop.
+static ICON_NAME: LazyLock<String> =
+    LazyLock::new(|| icon_name_for(std::env::var("XDG_CURRENT_DESKTOP").ok().as_deref()));
+
+/// GNOME (AppIndicator extension) and KDE Plasma recolour a `-symbolic` icon
+/// to the panel's foreground. Other hosts, such as quickshell or other
+/// Wayland bars, draw it as shipped, dark ink that vanishes on a dark bar,
+/// and some never read `IconPixmap` while a name is set: there the
+/// full-colour icon, readable on any background, is the safer name.
+fn icon_name_for(desktops: Option<&str>) -> String {
+    let recolours = desktops.is_some_and(|desktops| {
+        desktops.split(':').any(|desktop| {
+            ["GNOME", "KDE"]
+                .iter()
+                .any(|d| d.eq_ignore_ascii_case(desktop))
+        })
+    });
+    if recolours {
+        format!("{APP_ID}-symbolic")
+    } else {
+        APP_ID.to_owned()
+    }
+}
 
 fn icon_pixmaps() -> Pixmaps {
     [22, 48]
@@ -184,7 +207,7 @@ impl Item {
     }
     #[zbus(property)]
     fn icon_name(&self) -> String {
-        format!("{APP_ID}-symbolic")
+        ICON_NAME.clone()
     }
     #[zbus(property)]
     fn icon_theme_path(&self) -> &'static str {
