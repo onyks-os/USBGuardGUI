@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Outside GNOME and KDE Plasma, the status icon is the full-colour one: hosts
+  such as quickshell draw the symbolic icon as shipped, dark ink invisible on
+  a dark bar, and do not fall back to the icon pixels while a name is set
+  (#86, thanks to @funkybooboo for tracing it).
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

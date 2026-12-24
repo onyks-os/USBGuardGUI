@@ -163,7 +163,7 @@ async fn native_and_sandbox_registration_export_compatible_interfaces() {
         );
         assert_eq!(
             item.get_property::<String>("IconName").await.unwrap(),
-            format!("{APP_ID}-symbolic")
+            *ICON_NAME
         );
         assert!(!item.get_property::<bool>("ItemIsMenu").await.unwrap());
         assert_eq!(
@@ -443,5 +443,22 @@ fn pixbufs_become_argb32_in_network_order() {
             [0xff, 0x11, 0x22, 0x33]
         };
         assert_eq!(argb, first.repeat(6));
+    }
+}
+
+#[test]
+fn only_recolouring_desktops_get_the_symbolic_icon() {
+    let symbolic = format!("{APP_ID}-symbolic");
+    for desktop in ["GNOME", "ubuntu:GNOME", "KDE", "Budgie:GNOME", "kde"] {
+        assert_eq!(icon_name_for(Some(desktop)), symbolic, "{desktop}");
+    }
+    for desktop in [
+        None,
+        Some(""),
+        Some("Hyprland"),
+        Some("sway"),
+        Some("GNOME-Flashback-x"),
+    ] {
+        assert_eq!(icon_name_for(desktop), APP_ID, "{desktop:?}");
     }
 }
