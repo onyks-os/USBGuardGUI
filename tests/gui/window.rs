@@ -355,7 +355,32 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
     window.allow_from_notification(dev.id, Persistence::RuntimeOnly);
     complete(&window, &rx);
     // The opt-in permanent button takes the same path with the permanent
-    // persistence, guarded by the same still_offered check.
+    // persistence, guarded by the same still_offered check -- but only with
+    // its setting on. The action is always registered on the bus, so the
+    // setting must gate the persistence itself: with it off, a permanent
+    // click from any session process applies nothing and opens the list.
+    window.0.window.set_visible(false);
+    window
+        .0
+        .notifier
+        .announce(std::slice::from_ref(&dev), false, false);
+    window.allow_from_notification(dev.id, Persistence::Permanent);
+    assert!(
+        window.0.window.is_visible(),
+        "setting off: the list opens instead"
+    );
+    assert!(
+        window.0.state.borrow().ops.is_empty(),
+        "setting off: a permanent click applies nothing"
+    );
+    // With the setting on, the notification's own button path applies.
+    window
+        .0
+        .config
+        .settings()
+        .unwrap()
+        .set_boolean("notify-offer-permanent", true)
+        .unwrap();
     window.0.window.set_visible(false);
     window
         .0
@@ -363,6 +388,13 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
         .announce(std::slice::from_ref(&dev), false, true);
     window.allow_from_notification(dev.id, Persistence::Permanent);
     complete(&window, &rx);
+    window
+        .0
+        .config
+        .settings()
+        .unwrap()
+        .set_boolean("notify-offer-permanent", false)
+        .unwrap();
     // Allowing an input device always asks first, from the list or a notification.
     let hid_rule =
         "block id 1234:0042 name \"Stick\" hash \"hid=\" with-interface { 08:06:50 03:01:01 }";

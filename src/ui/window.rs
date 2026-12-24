@@ -434,8 +434,15 @@ impl MainWindow {
     /// opt-in permanent one. Only if the device with that id is still the
     /// one the notification described.
     pub(super) fn allow_from_notification(&self, id: DeviceId, persistence: Persistence) {
+        // The permanent path is opt-in (notify-offer-permanent). The action is
+        // always registered, and any session process can activate it over
+        // org.gtk.Actions, so the setting must gate the persistence itself,
+        // not just hide the button: with it off, a permanent allow for a
+        // just-announced device must not be reachable.
+        let permanent_allowed =
+            persistence != Persistence::Permanent || self.0.config.notify_offer_permanent();
         match self.device(id) {
-            Some(device) if self.0.notifier.still_offered(&device) => {
+            Some(device) if permanent_allowed && self.0.notifier.still_offered(&device) => {
                 // An input device is never offered this button; if one gets here
                 // anyway, it goes through the same confirmation as in the window.
                 if device.attrs.declares_input() {
