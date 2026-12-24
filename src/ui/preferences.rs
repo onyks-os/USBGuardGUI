@@ -49,6 +49,17 @@ pub(super) fn present_preferences(parent: &impl IsA<gtk::Widget>, config: &Confi
             "Notify when a device that is not authorized is plugged in",
         ))
         .build();
+    let offer_permanent = adw::SwitchRow::builder()
+        .title(gettext(
+            "Offer the permanent choice in the insert notification",
+        ))
+        .subtitle(gettext(
+            "Adds an Allow permanently button next to the session one. Off by default: \
+             the one-click choice stays the one whose effect disappears on restart. \
+             Never offered for a device that declares a keyboard or mouse interface, \
+             nor while the session is locked.",
+        ))
+        .build();
     let background = adw::SwitchRow::builder()
         .title(gettext("Keep running in the background"))
         .subtitle(gettext(
@@ -71,16 +82,21 @@ pub(super) fn present_preferences(parent: &impl IsA<gtk::Widget>, config: &Confi
     if let Some(settings) = config.settings() {
         settings.bind("notify-inserted", &notify, "active").build();
         settings
+            .bind("notify-offer-permanent", &offer_permanent, "active")
+            .build();
+        settings
             .bind("run-in-background", &background, "active")
             .build();
     } else {
         notify.set_sensitive(false);
+        offer_permanent.set_sensitive(false);
         background.set_sensitive(false);
     }
     let session = adw::PreferencesGroup::builder()
         .title(gettext("Background"))
         .build();
     session.add(&notify);
+    session.add(&offer_permanent);
     session.add(&background);
     session.add(&login);
 

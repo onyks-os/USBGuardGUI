@@ -10,6 +10,10 @@
 //! advertises the `actions` capability. A notification carrying buttons that
 //! the server silently drops is worse than one that never claimed to have
 //! them; without them, clicking the notification opens the window.
+//! A second, permanent button exists only behind the opt-in
+//! `notify-offer-permanent` setting (docs/interfaces.md, Configuration):
+//! by default the one-click action stays the choice whose effect disappears
+//! on restart.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -89,8 +93,10 @@ impl Notifier {
 
     /// Announces devices that just appeared and are not authorized.
     /// `while_locked`: they arrived while the session was locked and are
-    /// announced at unlock, without a quick action.
-    pub(super) fn announce(&self, devices: &[Device], while_locked: bool) {
+    /// announced at unlock, without a quick action. `offer_permanent`:
+    /// the opt-in setting adds an Allow permanently button next to the
+    /// session one, under the same limits.
+    pub(super) fn announce(&self, devices: &[Device], while_locked: bool, offer_permanent: bool) {
         let Some(first) = devices.first() else {
             return;
         };
@@ -118,12 +124,21 @@ impl Notifier {
                 &[("device", &display_name(only))],
             )));
             // No one-click allow for a device that could type on its own.
-            if !input && !while_locked && self.actions.get() != Some(false) {
+            if quick_allow(input, while_locked, self.actions.get()) {
                 n.add_button_with_target_value(
                     &gettext("Allow for this session"),
                     "app.allow-device",
                     Some(&only.id.get().to_variant()),
                 );
+                // The permanent choice is opt-in: by default the one-click
+                // action is the one whose effect disappears on restart.
+                if offer_permanent {
+                    n.add_button_with_target_value(
+                        &gettext("Allow permanently"),
+                        "app.allow-device-permanently",
+                        Some(&only.id.get().to_variant()),
+                    );
+                }
             }
             n
         } else {
@@ -189,6 +204,15 @@ impl Notifier {
         self.offered.borrow_mut().clear();
         self.app.withdraw_notification(NOTIFICATION_ID);
     }
+}
+
+/// Whether the insert notification offers a quick allow: only where the
+/// server supports `actions` (unknown counts as yes: GIO, and the portal
+/// under Flatpak, may answer for it), never while the session is locked
+/// (those notices are held until unlock), and never for a device that could
+/// type on its own.
+fn quick_allow(input: bool, while_locked: bool, actions: Option<bool>) -> bool {
+    !input && !while_locked && actions != Some(false)
 }
 
 /// `org.freedesktop.Notifications.GetCapabilities` contains `actions`?

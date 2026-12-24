@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The insert notification can offer *Allow permanently* as a second button,
+  opt-in through the new `notify-offer-permanent` setting, off by default
+  (#86). The button obeys the same limits as the session one: never for a
+  device that declares a keyboard or mouse interface, never while the session
+  is locked, only where the notification server advertises `actions`, and the
+  same recycled-id guard: a late click authorizes nothing.
+
 ### Fixed
 
 - Outside GNOME and KDE Plasma, the status icon is the full-colour one: hosts

@@ -4,6 +4,7 @@ pub(in crate::ui) fn exercise() {
     let defaults = Config(None);
     assert!(!defaults.run_in_background());
     assert!(defaults.notify_inserted());
+    assert!(!defaults.notify_offer_permanent());
     assert!(!defaults.persist_history());
     assert_eq!(defaults.history_data(), "");
     assert!(!defaults.start_in_background());
@@ -22,6 +23,8 @@ pub(in crate::ui) fn exercise() {
     assert!(config.start_in_background());
     s.set_boolean("notify-inserted", false).unwrap();
     assert!(!config.notify_inserted());
+    s.set_boolean("notify-offer-permanent", true).unwrap();
+    assert!(config.notify_offer_permanent());
     assert!(!config.persist_history());
     config.set_persist_history(true);
     assert!(config.persist_history());

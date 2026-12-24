@@ -78,6 +78,19 @@ async fn gui_lifecycle() {
         )
         .await
         .unwrap();
+    // The opt-in permanent button's action: same guard, safe with an
+    // unknown id.
+    actions
+        .call::<_, _, ()>(
+            "Activate",
+            &(
+                "allow-device-permanently",
+                vec![zbus::OwnedVariant::from(999_u32)],
+                &platform,
+            ),
+        )
+        .await
+        .unwrap();
     actions
         .call::<_, _, ()>(
             "Activate",

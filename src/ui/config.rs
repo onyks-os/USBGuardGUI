@@ -53,6 +53,10 @@ impl Config {
         self.bool("notify-inserted", true)
     }
 
+    pub(super) fn notify_offer_permanent(&self) -> bool {
+        self.bool("notify-offer-permanent", false)
+    }
+
     pub(super) fn persist_history(&self) -> bool {
         self.bool("persist-history", false)
     }
