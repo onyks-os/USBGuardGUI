@@ -67,6 +67,7 @@ and startup behaviour only.
 | :-- | :--- | :------ | :---------- |
 | `start-in-background` | boolean | `false` | Start without presenting the window. |
 | `notify-inserted` | boolean | `true` | Send a desktop notification when an unauthorized device is inserted. |
+| `notify-offer-permanent` | boolean | `false` | Add an *Allow permanently* button to the insert notification, next to *Allow for this session*. Off by default: the one-click choice stays the one whose effect disappears on restart. Under the same limits as the session button: not for a device that declares a keyboard or mouse interface, not while the session is locked, only where the notification server supports actions, and a late click on a recycled device id authorizes nothing. |
 | `run-in-background` | boolean | `false` | Keep running after the window is closed, so insertions are still announced. Shows the tray icon where the desktop has a StatusNotifierWatcher. |
 | `default-persistence` | enum | `runtime-only` | Which option is preselected in the device action popover. Defaults to the non-persisting one deliberately: for a security tool, the less destructive default is the one whose effect disappears on restart. |
 | `show-blocked-only` | boolean | `false` | Device list filter. |

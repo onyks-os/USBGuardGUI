@@ -31,7 +31,7 @@ use adw::prelude::*;
 use gtk::glib;
 
 use crate::dbus::{Client, diagnostics, session_lock, supervisor};
-use crate::model::{DeviceId, Parameter, UiEvent};
+use crate::model::{DeviceId, Parameter, Persistence, UiEvent};
 use crate::runtime::runtime;
 use config::Config;
 use gtk::gio;
@@ -133,7 +133,22 @@ fn add_app_actions(app: &adw::Application, window: &Rc<RefCell<Option<MainWindow
             move |_: &adw::Application, _, parameter| {
                 let id = parameter.and_then(glib::Variant::get::<u32>);
                 if let (Some(w), Some(id)) = (window.borrow().as_ref(), id) {
-                    w.allow_from_notification(DeviceId::new(id));
+                    w.allow_from_notification(DeviceId::new(id), Persistence::RuntimeOnly);
+                }
+            }
+        })
+        .build();
+    // The opt-in second button of the insert notification
+    // (notify-offer-permanent). The same still_offered guard applies: a late
+    // click must not authorize whatever device now holds the recycled id.
+    let allow_permanently = gio::ActionEntry::builder("allow-device-permanently")
+        .parameter_type(Some(&u32::static_variant_type()))
+        .activate({
+            let window = window.clone();
+            move |_: &adw::Application, _, parameter| {
+                let id = parameter.and_then(glib::Variant::get::<u32>);
+                if let (Some(w), Some(id)) = (window.borrow().as_ref(), id) {
+                    w.allow_from_notification(DeviceId::new(id), Persistence::Permanent);
                 }
             }
         })
@@ -141,7 +156,7 @@ fn add_app_actions(app: &adw::Application, window: &Rc<RefCell<Option<MainWindow
     let quit = gio::ActionEntry::builder("quit")
         .activate(|app: &adw::Application, _, _| app.quit())
         .build();
-    app.add_action_entries([show, allow, quit]);
+    app.add_action_entries([show, allow, allow_permanently, quit]);
     app.set_accels_for_action("app.quit", &["<Control>q"]);
 }
 

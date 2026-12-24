@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: USBGuardGUI\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:08+0100\n"
+"POT-Creation-Date: 2026-12-23 17:49-0700\n"
 "PO-Revision-Date: 2026-10-24 18:00+0200\n"
 "Last-Translator: USBGuardGUI project\n"
 "Language-Team: French\n"
@@ -110,7 +110,7 @@ msgstr "Identifiant du périphérique dans le démon : {id}"
 msgid "Could not be parsed:"
 msgstr "Impossible d’analyser :"
 
-#: src/ui/device_view.rs:286 src/ui/device_view.rs:321 src/ui/window.rs:1202
+#: src/ui/device_view.rs:286 src/ui/device_view.rs:321 src/ui/window.rs:1206
 msgid "Details"
 msgstr "Détails"
 
@@ -191,8 +191,8 @@ msgstr "{field} : {value}"
 msgid "State"
 msgstr "État"
 
-#: src/ui/device_view.rs:518 src/ui/rule_dialog.rs:196 src/ui/window.rs:620
-#: src/ui/window.rs:936
+#: src/ui/device_view.rs:518 src/ui/rule_dialog.rs:196 src/ui/window.rs:624
+#: src/ui/window.rs:940
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -208,7 +208,7 @@ msgstr ""
 msgid "Actions"
 msgstr "Actions"
 
-#: src/ui/device_view.rs:585 src/ui/window.rs:738
+#: src/ui/device_view.rs:585 src/ui/window.rs:742
 msgid "Allow"
 msgstr "Autoriser"
 
@@ -224,7 +224,7 @@ msgstr "Bloquer"
 msgid "Block this device"
 msgstr "Bloquer ce périphérique"
 
-#: src/ui/device_view.rs:587 src/ui/window.rs:700
+#: src/ui/device_view.rs:587 src/ui/window.rs:704
 msgid "Reject"
 msgstr "Rejeter"
 
@@ -273,7 +273,7 @@ msgstr ""
 msgid "Export privacy-safe JSON…"
 msgstr "Exporter un JSON sans identifiants…"
 
-#: src/ui/history.rs:274 src/ui/preferences.rs:101
+#: src/ui/history.rs:274 src/ui/preferences.rs:115
 msgid "Event history"
 msgstr "Historique des événements"
 
@@ -321,7 +321,7 @@ msgstr "Aucun agent d’authentification Polkit n’est en cours d’exécution"
 msgid "Access denied"
 msgstr "Accès refusé"
 
-#: src/ui/i18n.rs:76 src/ui/window.rs:1084
+#: src/ui/i18n.rs:76 src/ui/window.rs:1088
 #, rust-format
 msgid "Not permitted: {reason}"
 msgstr "Non autorisé : {reason}"
@@ -455,20 +455,20 @@ msgstr ""
 "Un ensemble de valeurs textuelles nécessite le mode texte, où chaque valeur "
 "est placée séparément entre guillemets"
 
-#: src/ui/notify.rs:52
+#: src/ui/notify.rs:56
 #, rust-format
 msgid "USB device {id}"
 msgstr "Périphérique USB {id}"
 
-#: src/ui/notify.rs:99
+#: src/ui/notify.rs:105
 msgid "USB device plugged in while locked"
 msgstr "Périphérique USB branché pendant le verrouillage"
 
-#: src/ui/notify.rs:101
+#: src/ui/notify.rs:107
 msgid "USB device blocked"
 msgstr "Périphérique USB bloqué"
 
-#: src/ui/notify.rs:107
+#: src/ui/notify.rs:113
 #, rust-format
 msgid ""
 "“{device}” was plugged in while the session was locked and is not "
@@ -477,7 +477,7 @@ msgstr ""
 "« {device} » a été branché pendant que la session était verrouillée et n’est "
 "pas autorisé. Ouvrez la liste des périphériques pour décider."
 
-#: src/ui/notify.rs:112
+#: src/ui/notify.rs:118
 #, rust-format
 msgid ""
 "“{device}” was plugged in and is not authorized. It declares a keyboard, "
@@ -487,30 +487,34 @@ msgstr ""
 "de clavier, de souris ou d’un autre périphérique d’entrée ; ouvrez la liste "
 "des périphériques pour décider."
 
-#: src/ui/notify.rs:116
+#: src/ui/notify.rs:122
 #, rust-format
 msgid "“{device}” was plugged in and is not authorized."
 msgstr "« {device} » a été branché et n’est pas autorisé."
 
-#: src/ui/notify.rs:123
+#: src/ui/notify.rs:129
 msgid "Allow for this session"
 msgstr "Autoriser pour cette session"
 
-#: src/ui/notify.rs:134
+#: src/ui/notify.rs:137
+msgid "Allow permanently"
+msgstr "Autoriser de façon permanente"
+
+#: src/ui/notify.rs:149
 #, rust-format
 msgid "{count} USB device plugged in while locked"
 msgid_plural "{count} USB devices plugged in while locked"
 msgstr[0] "{count} périphérique USB branché pendant le verrouillage"
 msgstr[1] "{count} périphériques USB branchés pendant le verrouillage"
 
-#: src/ui/notify.rs:140
+#: src/ui/notify.rs:155
 #, rust-format
 msgid "{count} USB device blocked"
 msgid_plural "{count} USB devices blocked"
 msgstr[0] "{count} périphérique USB bloqué"
 msgstr[1] "{count} périphériques USB bloqués"
 
-#: src/ui/notify.rs:153
+#: src/ui/notify.rs:168
 #, rust-format
 msgid "{devices} and {count} more"
 msgid_plural "{devices} and {count} more"
@@ -604,41 +608,58 @@ msgid "Notify when a device that is not authorized is plugged in"
 msgstr "Notifier lorsqu’un périphérique non autorisé est branché"
 
 #: src/ui/preferences.rs:53
+msgid "Offer the permanent choice in the insert notification"
+msgstr "Proposer le choix permanent dans la notification d’insertion"
+
+#: src/ui/preferences.rs:55
+msgid ""
+"Adds an Allow permanently button next to the session one. Off by default: "
+"the one-click choice stays the one whose effect disappears on restart. Never "
+"offered for a device that declares a keyboard or mouse interface, nor while "
+"the session is locked."
+msgstr ""
+"Ajoute un bouton « Autoriser de façon permanente » à côté de celui de la "
+"session. Désactivé par défaut : le choix en un clic reste celui dont l’effet "
+"disparaît au redémarrage d’USBGuard. Jamais proposé pour un périphérique qui "
+"déclare une interface de clavier ou de souris, ni lorsque la session est "
+"verrouillée."
+
+#: src/ui/preferences.rs:62
 msgid "Keep running in the background"
 msgstr "Continuer à fonctionner en arrière-plan"
 
-#: src/ui/preferences.rs:55
+#: src/ui/preferences.rs:64
 msgid "After the window is closed, keep announcing new devices"
 msgstr ""
 "Après la fermeture de la fenêtre, continuer à signaler les nouveaux "
 "périphériques"
 
-#: src/ui/preferences.rs:59
+#: src/ui/preferences.rs:68
 msgid "Start at login"
 msgstr "Démarrer à l’ouverture de session"
 
-#: src/ui/preferences.rs:61
+#: src/ui/preferences.rs:70
 msgid "Start hidden when you log in, so the first device is announced too"
 msgstr ""
 "Démarrer sans afficher la fenêtre à l’ouverture de session pour signaler "
 "aussi le premier périphérique"
 
-#: src/ui/preferences.rs:81
+#: src/ui/preferences.rs:94
 msgid "Background"
 msgstr "Arrière-plan"
 
-#: src/ui/preferences.rs:88
+#: src/ui/preferences.rs:102
 msgid "Keep event history between runs"
 msgstr "Conserver l’historique des événements d’un lancement à l’autre"
 
-#: src/ui/preferences.rs:90
+#: src/ui/preferences.rs:104
 msgid ""
 "Off by default. Stores event types and times only, never device identifiers."
 msgstr ""
 "Désactivé par défaut. Seuls le type et l’heure des événements sont "
 "enregistrés, jamais les identifiants des périphériques."
 
-#: src/ui/preferences.rs:124
+#: src/ui/preferences.rs:138
 msgid ""
 "An unprivileged interface to the USBGuard daemon. Every change is made by "
 "the daemon, after the system’s own authorization checks."
@@ -648,7 +669,7 @@ msgstr ""
 "système."
 
 #. Translators: replace with your name(s), one per line, to be credited.
-#: src/ui/preferences.rs:128
+#: src/ui/preferences.rs:142
 msgid "translator-credits"
 msgstr "Projet USBGuardGUI"
 
@@ -819,17 +840,17 @@ msgstr "Périphériques correspondants dans cet instantané : {count}"
 msgid "{name} · {usb_id} · port {port} · device #{id}"
 msgstr "{name} · {usb_id} · port {port} · périphérique #{id}"
 
-#: src/ui/tray.rs:187
+#: src/ui/tray.rs:229
 #, rust-format
 msgid "{total} USB devices, {blocked} not authorized"
 msgstr "{total} périphériques USB, dont {blocked} non autorisés"
 
-#: src/ui/tray.rs:349
+#: src/ui/tray.rs:391
 #, rust-format
 msgid "Show {app}"
 msgstr "Afficher {app}"
 
-#: src/ui/tray.rs:350
+#: src/ui/tray.rs:392
 msgid "Quit"
 msgstr "Quitter"
 
@@ -922,18 +943,18 @@ msgid_plural "{count} devices were plugged in and are not authorized"
 msgstr[0] "{count} périphérique a été branché et n’est pas autorisé"
 msgstr[1] "{count} périphériques ont été branchés et ne sont pas autorisés"
 
-#: src/ui/window.rs:641
+#: src/ui/window.rs:645
 #, rust-format
 msgid "Not permitted: {reason}. See the diagnostics for the remedy."
 msgstr ""
 "Non autorisé : {reason}. Consultez le diagnostic pour connaître la solution."
 
-#: src/ui/window.rs:695
+#: src/ui/window.rs:699
 #, rust-format
 msgid "Reject “{device}”?"
 msgstr "Rejeter « {device} » ?"
 
-#: src/ui/window.rs:697
+#: src/ui/window.rs:701
 msgid ""
 "Rejecting removes the device from the system. It can only be used again "
 "after it is physically unplugged and plugged back in."
@@ -941,24 +962,24 @@ msgstr ""
 "Le rejet retire le périphérique du système. Pour le réutiliser, il faut le "
 "débrancher physiquement puis le rebrancher."
 
-#: src/ui/window.rs:729
+#: src/ui/window.rs:733
 #, rust-format
 msgid "Allow input device “{device}”?"
 msgstr "Autoriser le périphérique d’entrée « {device} » ?"
 
-#: src/ui/window.rs:735
+#: src/ui/window.rs:739
 msgid ""
 "Allow it only if you expect this device to be a keyboard, mouse or similar."
 msgstr ""
 "Ne l’autorisez que si vous vous attendez à ce que ce périphérique soit un "
 "clavier, une souris ou similaire."
 
-#: src/ui/window.rs:763
+#: src/ui/window.rs:767
 #, rust-format
 msgid "device {id}"
 msgstr "périphérique {id}"
 
-#: src/ui/window.rs:826
+#: src/ui/window.rs:830
 msgid ""
 "Stopped waiting. USBGuard may already have acted; the list shows what it "
 "actually did."
@@ -966,21 +987,21 @@ msgstr ""
 "L’attente a été interrompue. USBGuard a peut-être déjà agi ; la liste "
 "indique ce qu’il a réellement fait."
 
-#: src/ui/window.rs:847
+#: src/ui/window.rs:851
 #, rust-format
 msgid "Remove rule {position}?"
 msgstr "Supprimer la règle {position} ?"
 
-#: src/ui/window.rs:852
+#: src/ui/window.rs:856
 msgid "Remove"
 msgstr "Supprimer"
 
-#: src/ui/window.rs:866
+#: src/ui/window.rs:870
 #, rust-format
 msgid "Change {parameter}?"
 msgstr "Modifier {parameter} ?"
 
-#: src/ui/window.rs:871
+#: src/ui/window.rs:875
 #, rust-format
 msgid ""
 "From “{old}” to “{new}”. The change applies immediately and lasts until "
@@ -989,15 +1010,15 @@ msgstr ""
 "De « {old} » à « {new} ». La modification s’applique immédiatement et reste "
 "en vigueur jusqu’au redémarrage d’USBGuard."
 
-#: src/ui/window.rs:876
+#: src/ui/window.rs:880
 msgid "Change"
 msgstr "Modifier"
 
-#: src/ui/window.rs:930
+#: src/ui/window.rs:934
 msgid "Which rule?"
 msgstr "Quelle règle ?"
 
-#: src/ui/window.rs:932
+#: src/ui/window.rs:936
 msgid ""
 "Several rules have exactly this text. They differ only in their position in "
 "the evaluation order. Choose the one to remove."
@@ -1005,62 +1026,62 @@ msgstr ""
 "Plusieurs règles ont exactement ce texte. Seule leur position dans l’ordre "
 "d’évaluation diffère. Choisissez celle à supprimer."
 
-#: src/ui/window.rs:942
+#: src/ui/window.rs:946
 #, rust-format
 msgid "Rule {position}"
 msgstr "Règle {position}"
 
-#: src/ui/window.rs:991
+#: src/ui/window.rs:995
 #, rust-format
 msgid "Allowed “{device}” for this session"
 msgstr "« {device} » autorisé pour cette session"
 
-#: src/ui/window.rs:994
+#: src/ui/window.rs:998
 #, rust-format
 msgid "Allowed “{device}” permanently"
 msgstr "« {device} » autorisé de façon permanente"
 
-#: src/ui/window.rs:997
+#: src/ui/window.rs:1001
 #, rust-format
 msgid "Blocked “{device}” for this session"
 msgstr "« {device} » bloqué pour cette session"
 
-#: src/ui/window.rs:1000
+#: src/ui/window.rs:1004
 #, rust-format
 msgid "Blocked “{device}” permanently"
 msgstr "« {device} » bloqué de façon permanente"
 
-#: src/ui/window.rs:1003
+#: src/ui/window.rs:1007
 #, rust-format
 msgid "Rejected “{device}” for this session"
 msgstr "« {device} » rejeté pour cette session"
 
-#: src/ui/window.rs:1006
+#: src/ui/window.rs:1010
 #, rust-format
 msgid "Rejected “{device}” permanently"
 msgstr "« {device} » rejeté de façon permanente"
 
-#: src/ui/window.rs:1026
+#: src/ui/window.rs:1030
 msgid "Rule removed"
 msgstr "Règle supprimée"
 
-#: src/ui/window.rs:1030
+#: src/ui/window.rs:1034
 msgid ""
 "That rule no longer exists — it was removed elsewhere. Nothing was changed."
 msgstr ""
 "Cette règle n’existe plus : elle a été supprimée ailleurs. Aucune "
 "modification n’a été effectuée."
 
-#: src/ui/window.rs:1044
+#: src/ui/window.rs:1048
 msgid "Rule added"
 msgstr "Règle ajoutée"
 
-#: src/ui/window.rs:1052
+#: src/ui/window.rs:1056
 #, rust-format
 msgid "{parameter} is now “{value}”"
 msgstr "{parameter} vaut désormais « {value} »"
 
-#: src/ui/window.rs:1089
+#: src/ui/window.rs:1093
 msgid ""
 "Not authorized, and no Polkit agent seems to be running to ask for a "
 "password. See the diagnostics."
@@ -1068,7 +1089,7 @@ msgstr ""
 "Accès non autorisé, et aucun agent Polkit ne semble être en cours "
 "d’exécution pour demander un mot de passe. Consultez le diagnostic."
 
-#: src/ui/window.rs:1093
+#: src/ui/window.rs:1097
 msgid ""
 "Not authorized. If the password prompt was cancelled, try again; otherwise "
 "the diagnostics explain how to grant access."
@@ -1076,14 +1097,14 @@ msgstr ""
 "Accès non autorisé. Si la demande de mot de passe a été annulée, réessayez ; "
 "sinon, le diagnostic explique comment accorder l’accès."
 
-#: src/ui/window.rs:1097
+#: src/ui/window.rs:1101
 msgid ""
 "Cancelled. USBGuard may already have acted; what is shown is what it reports."
 msgstr ""
 "Annulé. USBGuard a peut-être déjà agi ; l’état affiché est celui qu’il "
 "signale."
 
-#: src/ui/window.rs:1101
+#: src/ui/window.rs:1105
 msgid ""
 "The ruleset changed in the meantime, so nothing was done. It has been re-"
 "read; please choose again."
@@ -1091,29 +1112,29 @@ msgstr ""
 "L’ensemble des règles a changé entre-temps ; aucune action n’a donc été "
 "effectuée. Les règles ont été relues ; veuillez choisir à nouveau."
 
-#: src/ui/window.rs:1185
+#: src/ui/window.rs:1189
 #, rust-format
 msgid "USBGuard reported an error: {reason}"
 msgstr "USBGuard a signalé une erreur : {reason}"
 
-#: src/ui/window.rs:1199
+#: src/ui/window.rs:1203
 msgid ""
 "Connection to USBGuard lost. Retrying… The list below may be out of date."
 msgstr ""
 "Connexion à USBGuard perdue. Nouvelle tentative… La liste ci-dessous peut "
 "être obsolète."
 
-#: src/ui/window.rs:1238
+#: src/ui/window.rs:1242
 #, rust-format
 msgid "{parameter} was changed to “{value}”"
 msgstr "{parameter} a été défini sur « {value} »"
 
-#: src/ui/window.rs:1283
+#: src/ui/window.rs:1287
 #, rust-format
 msgid "USBGuard: {problem}"
 msgstr "USBGuard : {problem}"
 
-#: src/ui/window.rs:1286
+#: src/ui/window.rs:1290
 msgid "How to fix"
 msgstr "Comment résoudre le problème"
 

@@ -24,6 +24,11 @@
       <default>true</default>
       <summary>Notify when an unauthorized device is inserted</summary>
     </key>
+    <key name="notify-offer-permanent" type="b">
+      <default>false</default>
+      <summary>Offer the permanent choice in the insert notification</summary>
+      <description>Off by default: the one-click action stays the choice whose effect disappears when USBGuard restarts. The button is added only where the notification server supports actions, never for a device that declares a keyboard or mouse interface, and never while the session is locked.</description>
+    </key>
     <key name="persist-history" type="b">
       <default>false</default>
       <summary>Keep event history between application runs</summary>

@@ -345,14 +345,23 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
             .iter()
             .any(|event| event.kind == EventKind::Inserted)
     );
-    window.allow_from_notification(DeviceId::new(500));
+    window.allow_from_notification(DeviceId::new(500), Persistence::RuntimeOnly);
     pump();
     window.0.window.set_visible(false);
     window
         .0
         .notifier
-        .announce(std::slice::from_ref(&dev), false);
-    window.allow_from_notification(dev.id);
+        .announce(std::slice::from_ref(&dev), false, false);
+    window.allow_from_notification(dev.id, Persistence::RuntimeOnly);
+    complete(&window, &rx);
+    // The opt-in permanent button takes the same path with the permanent
+    // persistence, guarded by the same still_offered check.
+    window.0.window.set_visible(false);
+    window
+        .0
+        .notifier
+        .announce(std::slice::from_ref(&dev), false, true);
+    window.allow_from_notification(dev.id, Persistence::Permanent);
     complete(&window, &rx);
     // Allowing an input device always asks first, from the list or a notification.
     let hid_rule =
@@ -378,8 +387,8 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
     window
         .0
         .notifier
-        .announce(std::slice::from_ref(&hid), false);
-    window.allow_from_notification(hid.id);
+        .announce(std::slice::from_ref(&hid), false, true);
+    window.allow_from_notification(hid.id, Persistence::Permanent);
     assert!(
         window.0.window.is_visible(),
         "the list opens to show the question"
