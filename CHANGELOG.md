@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   device that declares a keyboard or mouse interface, never while the session
   is locked, only where the notification server advertises `actions`, and the
   same recycled-id guard: a late click authorizes nothing.
+- The README and `MAINTAINERS.md` credit the people whose pull requests have
+  been merged.
 
 ### Fixed
 

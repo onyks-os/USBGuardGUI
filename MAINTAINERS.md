@@ -16,6 +16,17 @@ governing maintainership responsibilities, access, and lifecycle.
 *We are actively looking for contributors who want to take on a maintainer role. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to get involved.*
 
+## Contributors
+
+People whose pull requests have been merged, in order of first contribution. This list is an
+acknowledgement: it grants no role or access. See
+[Becoming a Maintainer](#becoming-a-maintainer) for how those are granted.
+
+| Name | GitHub | Contribution |
+| :--- | :----- | :----------- |
+| Rodrigo de Oliveira | [@rodri-oliveira-dev](https://github.com/rodri-oliveira-dev) | Brazilian Portuguese translation ([#71](https://github.com/onyks-os/USBGuardGUI/pull/71)) |
+| Nate Stott | [@funkybooboo](https://github.com/funkybooboo) | Opt-in *Allow permanently* notification button ([#93](https://github.com/onyks-os/USBGuardGUI/pull/93)); traced the status icon problems outside GNOME and KDE Plasma ([#86](https://github.com/onyks-os/USBGuardGUI/issues/86)) |
+
 ## Emeritus Maintainers
 
 *Maintainers who have stepped down but made significant past contributions are listed here with our
