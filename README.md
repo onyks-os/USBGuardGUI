@@ -326,6 +326,17 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). Every commit needs a DCO `Signed-
 This project is maintained in free time. A [star](https://github.com/onyks-os/USBGuardGUI) helps
 others find it; [sponsorship](https://github.com/sponsors/onyks-os) helps it keep going.
 
+### Contributors
+
+Thank you to everyone whose work has been merged:
+
+<p>
+  <a href="https://github.com/rodri-oliveira-dev"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/3470248%3Fv%3D4&amp;w=128&amp;h=128&amp;fit=cover&amp;mask=circle&amp;output=png" width="64" height="64" alt="Rodrigo de Oliveira" title="Rodrigo de Oliveira (@rodri-oliveira-dev)"></a>
+  <a href="https://github.com/funkybooboo"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/73196352%3Fv%3D4&amp;w=128&amp;h=128&amp;fit=cover&amp;mask=circle&amp;output=png" width="64" height="64" alt="Nate Stott" title="Nate Stott (@funkybooboo)"></a>
+</p>
+
+What each of them contributed is listed in [MAINTAINERS.md](MAINTAINERS.md#contributors).
+
 ## License
 
 MIT. See [LICENSE](LICENSE) for more information.
