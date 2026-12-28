@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a dark bar, and do not fall back to the icon pixels while a name is set
   (#86, thanks to @funkybooboo for tracing it).
 
+### Security
+
+- zbus is updated to 6.10.0 and required at 6.9.0 or newer: earlier
+  versions let a D-Bus message with an unknown header field cut the program
+  off from the bus (RUSTSEC-2026-0724).
+
 ## [0.4.0] - 2026-12-23
 
 ### Added
