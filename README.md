@@ -64,9 +64,10 @@ case.
 
 ## Project status
 
-[**0.4.0 is released**](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.4.0): devices
-plugged in while the screen is locked are announced after unlock, not on the lock screen. 0.3.0
-marked devices that act as a keyboard or mouse. Bug fixes, security and dependency updates
+[**0.4.1 is released**](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.4.1): while a
+newly plugged-in device waits for a decision, the status icon asks for attention, and re-plugging
+a device a permanent rule allows no longer shows a false notice. 0.4.0 announces devices plugged
+in while the screen is locked after unlock; 0.3.0 marked devices that act as a keyboard or mouse. Bug fixes, security and dependency updates
 continue alongside.
 See the [roadmap](ROADMAP.md) and [release verification](docs/verification.md).
 
@@ -113,12 +114,12 @@ See the [roadmap](ROADMAP.md) and [release verification](docs/verification.md).
 Download the package for your distribution from the
 [latest release](https://github.com/onyks-os/USBGuardGUI/releases/latest) and install it:
 
-* **Debian / Ubuntu**: `sudo apt install ./usbguard-gui_0.4.0-1_amd64.deb`
-* **Fedora / RHEL**: `sudo dnf install ./usbguard-gui-0.4.0-1.x86_64.rpm`
-* **Arch Linux**: `sudo pacman -U ./usbguard-gui-0.4.0-1-x86_64.pkg.tar.zst`, or from a clone,
+* **Debian / Ubuntu**: `sudo apt install ./usbguard-gui_0.4.1-1_amd64.deb`
+* **Fedora / RHEL**: `sudo dnf install ./usbguard-gui-0.4.1-1.x86_64.rpm`
+* **Arch Linux**: `sudo pacman -U ./usbguard-gui-0.4.1-1-x86_64.pkg.tar.zst`, or from a clone,
   `cd packaging/arch && makepkg -si`. A community package is also on the
   [AUR](https://aur.archlinux.org/packages/usbguard-gui), maintained by Rafael Dominiquini — thank you!
-* **Any distribution, as a Flatpak**: `flatpak install --user ./usbguard-gui-0.4.0.flatpak`. USBGuard
+* **Any distribution, as a Flatpak**: `flatpak install --user ./usbguard-gui-0.4.1.flatpak`. USBGuard
   itself must still come from your distribution: the Flatpak only talks to it over D-Bus.
 * **With Cargo**: `cargo install usbguard-gui` (needs the GTK development packages listed under
   [From source](#2-from-source)).

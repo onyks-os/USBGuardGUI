@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
 ### Added
 
 - The insert notification can offer *Allow permanently* as a second button,
@@ -314,7 +316,8 @@ The first release.
 - `docs/architecture.md`: `listRules` takes a label filter, not a query — `""` lists every rule,
   `"match"` would have listed none. Found by introspection before any code depended on it.
 
-[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/onyks-os/USBGuardGUI/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.0...v0.2.1
