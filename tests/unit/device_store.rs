@@ -9,6 +9,7 @@ fn delta(id: u32) -> DeviceDelta {
         observed_insert: false,
         observed_remove: false,
         target: None,
+        policy_decided: true,
         rule_text: None,
         attrs: DeviceAttributes::default(),
     }

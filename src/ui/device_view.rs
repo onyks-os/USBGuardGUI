@@ -74,6 +74,8 @@ pub(super) struct DeviceView {
     pub(super) root: gtk::Box,
     store: gio::ListStore,
     filter: gtk::CustomFilter,
+    filtered: gtk::FilterListModel,
+    columns: gtk::ColumnView,
     content: gtk::Stack,
     list_box: gtk::Box,
 }
@@ -127,7 +129,7 @@ impl DeviceView {
         });
 
         let columns = gtk::ColumnView::builder()
-            .model(&gtk::NoSelection::new(Some(filtered)))
+            .model(&gtk::NoSelection::new(Some(filtered.clone())))
             .show_row_separators(true)
             .reorderable(false)
             .build();
@@ -189,8 +191,25 @@ impl DeviceView {
             root,
             store,
             filter,
+            filtered,
+            columns,
             content,
             list_box,
+        }
+    }
+
+    /// Scrolls the list to the device with `id` and moves keyboard focus to
+    /// its row, if the current filter shows it.
+    pub(super) fn scroll_to(&self, id: DeviceId) {
+        let position = (0..self.filtered.n_items()).find(|&position| {
+            self.filtered
+                .item(position)
+                .and_downcast::<glib::BoxedAnyObject>()
+                .is_some_and(|obj| obj.borrow::<Device>().id == id)
+        });
+        if let Some(position) = position {
+            self.columns
+                .scroll_to(position, None, gtk::ListScrollFlags::FOCUS, None);
         }
     }
 

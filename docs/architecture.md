@@ -1537,6 +1537,13 @@ notification.
 Notifications are rate-limited and coalesced on the same window as §5.4: a hub
 insertion produces one summary notification, not thirty.
 
+An insertion is announced on the daemon's policy decision, never on the
+provisional target of `DevicePresenceChanged` (§2.4.5): that target is *block*
+even for a device a permanent rule allows, and the decision can arrive in a later
+coalescing window. A batch marks which deltas carry a policy decision; an
+inserted device without one waits for it, and is announced on what the daemon
+then reports if none arrives within two seconds.
+
 **Locked session (0.4.0):** `dbus/session_lock.rs` follows logind's `LockedHint`
 for the caller's session (found through `/org/freedesktop/login1/session/auto`)
 and reports it as `UiEvent::SessionLocked`. While locked, insertions are recorded
@@ -1566,6 +1573,21 @@ service name; Flatpak uses the connection's unique name. Tooltip changes emit
 both `NewToolTip` and `PropertiesChanged`. A watcher restart registers the same
 exported item again. The fixed menu exposes Show, a separator and Quit; callbacks
 send channel commands to GTK without crossing the thread boundary with widgets.
+
+**Attention state (#104).** A device that would be announced (§9.5: it
+appeared during this run, is not allowed, and `notify-inserted` is on, including
+one held until unlock) also joins a *waiting* set. While the set is not empty the
+item's `Status` is `NeedsAttention` (`NewStatus` and `PropertiesChanged` are
+emitted), the tooltip adds *N devices waiting for a decision*, and the menu gains
+a first item, *N devices waiting*, announced with `LayoutUpdated`. That item, and
+activating the icon, open the device list scrolled to the device that has waited
+longest. The attention icon is the application icon. A device leaves the set when
+it is removed, becomes allowed by any means, receives a policy change from the
+user that succeeds, or turns out to be a different device under a recycled id
+(the notification's identity guard). Nothing opens on its own and nothing takes
+focus: the window still decides, under the same rules. This is the deliberate
+alternative to an insert pop-up (ROADMAP, *Not adopted*): a muted notification
+can no longer leave a blocked device unnoticed.
 
 The direct implementation is the alternative originally reserved here for
 avoiding a second D-Bus stack. It replaces ksni because its published release

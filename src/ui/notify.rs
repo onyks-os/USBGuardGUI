@@ -34,7 +34,7 @@ const NOTIFICATION_ID: &str = "inserted";
 
 /// What identifies a device beyond its daemon id, which is recycled (§2.4.1):
 /// its descriptor hash, or failing that its rule text without the target.
-fn identity(device: &Device) -> String {
+pub(super) fn identity(device: &Device) -> String {
     device.attrs.hash.clone().unwrap_or_else(|| {
         device
             .rule_text

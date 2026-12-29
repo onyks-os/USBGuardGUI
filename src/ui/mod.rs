@@ -21,6 +21,7 @@ mod preferences;
 mod rule_dialog;
 mod rule_preview;
 mod tray;
+mod waiting;
 mod window;
 
 use std::cell::RefCell;
@@ -180,6 +181,7 @@ fn build(app: &adw::Application, config: Config) -> MainWindow {
             while let Ok(command) = tray_rx.recv().await {
                 match command {
                     TrayCommand::Show => window.present(),
+                    TrayCommand::ShowWaiting => window.show_waiting(),
                     TrayCommand::Quit => app.quit(),
                 }
             }

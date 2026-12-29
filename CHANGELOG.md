@@ -22,9 +22,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same recycled-id guard: a late click authorizes nothing.
 - The README and `MAINTAINERS.md` credit the people whose pull requests have
   been merged.
+- While a newly inserted, unauthorized device waits for a decision, the status
+  icon switches to `NeedsAttention`, its tooltip says how many devices are
+  waiting, and its menu gains an item that opens the device list on the first
+  of them (#104). A muted or dismissed notification no longer leaves the device
+  unnoticed; nothing opens on its own. The state clears when the device is
+  removed, allowed, or blocked or rejected from the window.
 
 ### Fixed
 
+- Re-plugging a device that a permanent rule allows, such as a wireless
+  mouse dongle, no longer shows a *not authorized* notification. The daemon
+  first reports every inserted device as blocked and sends its rule's decision
+  just after; when the two arrived in different batches, the notification
+  went out on the first. Insertions are now announced on the decision, or
+  after two seconds if none comes.
 - Outside GNOME and KDE Plasma, the status icon is the full-colour one: hosts
   such as quickshell draw the symbolic icon as shipped, dark ink invisible on
   a dark bar, and do not fall back to the icon pixels while a name is set

@@ -48,12 +48,12 @@ pub enum DeviceSignal {
     },
 }
 
+/// One device's pending delta. Once a policy event has set the target
+/// (`delta.policy_decided`), presence events may no longer override it
+/// (§5.4 rule 2).
 #[derive(Debug)]
 struct Pending {
     delta: DeviceDelta,
-    /// A policy event has set the target; presence events may no longer
-    /// override it (§5.4 rule 2).
-    policy_decided: bool,
 }
 
 impl Pending {
@@ -65,10 +65,10 @@ impl Pending {
                 observed_insert: false,
                 observed_remove: false,
                 target: None,
+                policy_decided: false,
                 rule_text: None,
                 attrs: DeviceAttributes::default(),
             },
-            policy_decided: false,
         }
     }
 }
@@ -150,7 +150,7 @@ impl Coalescer {
                 if event == DeviceEvent::Insert {
                     entry.delta.observed_insert = true;
                 }
-                if !entry.policy_decided {
+                if !entry.delta.policy_decided {
                     entry.delta.target = Some(target);
                 }
                 entry.delta.rule_text = Some(rule);
@@ -164,7 +164,7 @@ impl Coalescer {
             } => {
                 let entry = self.live_entry(id);
                 entry.delta.target = Some(target);
-                entry.policy_decided = true;
+                entry.delta.policy_decided = true;
                 entry.delta.rule_text = Some(rule);
                 entry.delta.attrs.merge_from(attrs);
             }

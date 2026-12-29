@@ -84,19 +84,19 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
     ] {
         let inserted = parse_device(DeviceId::new(80), text.into());
         window.apply(UiEvent::DeviceSnapshot(vec![inserted.clone()]));
-        window.announce_new(&[]);
+        window.announce_new(&[], None);
     }
     window.apply(UiEvent::DeviceSnapshot(vec![
         dev.clone(),
         parse_device(DeviceId::new(80), "block".into()),
     ]));
-    window.announce_new(&[]);
+    window.announce_new(&[], None);
     config
         .settings()
         .unwrap()
         .set_boolean("notify-inserted", false)
         .unwrap();
-    window.announce_new(&[]);
+    window.announce_new(&[], None);
     config
         .settings()
         .unwrap()
@@ -329,6 +329,7 @@ pub(in crate::ui) fn exercise(app: &adw::Application, backend: &Backend) {
     window.apply(UiEvent::DeviceBatch(vec![DeviceDelta {
         id: DeviceId::new(22),
         target: Some(Target::Block),
+        policy_decided: true,
         rule_text: Some("block".into()),
         removed: false,
         observed_insert: true,
@@ -610,6 +611,7 @@ pub(in crate::ui) fn exercise_session_lock(app: &adw::Application) {
     let insert = |id| DeviceDelta {
         id: DeviceId::new(id),
         target: Some(Target::Block),
+        policy_decided: true,
         rule_text: Some(crate::testsupport::device_rule("block", id)),
         removed: false,
         observed_insert: true,
@@ -673,6 +675,60 @@ pub(in crate::ui) fn exercise_session_lock(app: &adw::Application) {
     window.0.notifier.withdraw();
     window.apply(UiEvent::DeviceBatch(vec![insert(11)]));
     assert!(offered(11), "an unknown lock state behaves as before 0.4.0");
+
+    // The presence signal's target is provisional (block, even for a device a
+    // permanent rule allows): an insertion waits for the policy decision.
+    let undecided = |id| DeviceDelta {
+        policy_decided: false,
+        ..insert(id)
+    };
+    let decided = |id, target: &str| DeviceDelta {
+        target: Some(if target == "allow" {
+            Target::Allow
+        } else {
+            Target::Block
+        }),
+        rule_text: Some(crate::testsupport::device_rule(target, id)),
+        policy_decided: true,
+        observed_insert: false,
+        ..insert(id)
+    };
+    window.0.notifier.withdraw();
+    window.apply(UiEvent::DeviceBatch(vec![undecided(12)]));
+    assert!(!offered(12), "not announced on the provisional target");
+    window.apply(UiEvent::DeviceBatch(vec![decided(12, "allow")]));
+    assert!(!offered(12), "an allowed device is never announced");
+    assert_eq!(window.0.state.borrow().undecided, Vec::new());
+    window.apply(UiEvent::DeviceBatch(vec![undecided(13)]));
+    window.apply(UiEvent::DeviceBatch(vec![decided(13, "block")]));
+    assert!(offered(13), "announced once the decision says block");
+    // No decision at all: announced after the grace period, if still there
+    // and still not allowed; a device removed meanwhile is not.
+    window.0.notifier.withdraw();
+    window.apply(UiEvent::DeviceBatch(vec![undecided(14), undecided(15)]));
+    window.apply(UiEvent::DeviceBatch(vec![remove(15)]));
+    assert!(!offered(14));
+    super::super::tests::pump_for(POLICY_GRACE + Duration::from_millis(300));
+    assert!(offered(14), "announced after the grace period");
+    assert!(!offered(15));
+    assert_eq!(window.0.state.borrow().undecided, Vec::new());
+
+    // Announced devices wait for a decision until removed or allowed.
+    let waiting = |window: &MainWindow| window.0.state.borrow().waiting.len();
+    assert!(waiting(&window) >= 2);
+    window.show_waiting();
+    pump();
+    assert_eq!(
+        window.0.stack.visible_child_name().as_deref(),
+        Some("devices")
+    );
+    window.apply(UiEvent::DeviceBatch(vec![decided(13, "allow")]));
+    assert_ne!(
+        window.0.state.borrow().waiting.first(),
+        Some(DeviceId::new(13))
+    );
+    window.apply(UiEvent::DeviceSnapshot(vec![]));
+    assert_eq!(waiting(&window), 0);
     window.0.window.destroy();
     pump();
 }
