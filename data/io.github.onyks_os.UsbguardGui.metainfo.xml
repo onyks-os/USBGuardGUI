@@ -140,6 +140,18 @@
   </branding>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.1" date="2026-12-29" type="stable">
+      <description>
+        <p>A status icon that keeps pending devices in view, and fixes.</p>
+        <ul>
+          <li>While a newly plugged-in device waits for a decision, the status icon asks for attention and its menu opens the device list on it</li>
+          <li>Re-plugging a device that a permanent rule allows no longer shows a “not authorized” notification</li>
+          <li>The notification can offer Allow permanently, opt-in in the preferences</li>
+          <li>The full-colour status icon outside GNOME and KDE Plasma</li>
+          <li>Security update of the D-Bus library</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-23" type="stable">
       <description>
         <p>Devices plugged in while the screen is locked.</p>

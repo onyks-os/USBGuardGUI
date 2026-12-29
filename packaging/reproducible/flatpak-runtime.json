@@ -1,6 +1,6 @@
 {
   "ref": "runtime/org.gnome.Platform/x86_64/50",
-  "commit": "ac43a2a40ddb855048f7d8e42c1cfd6ae2d0ad7d88b09939f5dc371a3735f464",
+  "commit": "c82961acd1b26075a73bb98ccffcbee2f6d7ce52bbd0888bdf616b0b073e06a0",
   "repository": "https://dl.flathub.org/repo/",
   "repository_file": "https://flathub.org/repo/flathub.flatpakrepo"
 }

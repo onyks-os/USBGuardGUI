@@ -7,17 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
 ### Added
 
+- The insert notification can offer *Allow permanently* as a second button,
+  opt-in through the new `notify-offer-permanent` setting, off by default
+  (#86). The button obeys the same limits as the session one: never for a
+  device that declares a keyboard or mouse interface, never while the session
+  is locked, only where the notification server advertises `actions`, and the
+  same recycled-id guard: a late click authorizes nothing.
+- The README and `MAINTAINERS.md` credit the people whose pull requests have
+  been merged.
+- While a newly inserted, unauthorized device waits for a decision, the status
+  icon switches to `NeedsAttention`, its tooltip says how many devices are
+  waiting, and its menu gains an item that opens the device list on the first
+  of them (#104). A muted or dismissed notification no longer leaves the device
+  unnoticed; nothing opens on its own. The state clears when the device is
+  removed, allowed, or blocked or rejected from the window.
+
+### Fixed
+
+- Re-plugging a device that a permanent rule allows, such as a wireless
+  mouse dongle, no longer shows a *not authorized* notification. The daemon
+  first reports every inserted device as blocked and sends its rule's decision
+  just after; when the two arrived in different batches, the notification
+  went out on the first. Insertions are now announced on the decision, or
+  after two seconds if none comes.
+- Outside GNOME and KDE Plasma, the status icon is the full-colour one: hosts
+  such as quickshell draw the symbolic icon as shipped, dark ink invisible on
+  a dark bar, and do not fall back to the icon pixels while a name is set
+  (#86, thanks to @funkybooboo for tracing it).
+
+### Security
+
+- zbus is updated to 6.10.0 and required at 6.9.0 or newer: earlier
+  versions let a D-Bus message with an unknown header field cut the program
+  off from the bus (RUSTSEC-2026-0724).
+
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- Devices plugged in while the session is locked are no longer announced on
+  the lock screen. After unlock, one notification lists those still present
+  and not allowed, marked *plugged in while locked*, without a quick action;
+  the event history records them the same way. The lock state is read from
+  systemd-logind (`LockedHint`), which GNOME and KDE Plasma keep current.
+- `--diagnose` reports whether the session lock state can be read. Where it
+  cannot, devices are announced at once, as before.
+- The Flatpak may talk to `org.freedesktop.login1` on the system bus, to read
+  the lock state.
+
+### Fixed
+
+- The status icon also sends the full-colour icon as pixels, so tray hosts
+  whose icon theme lacks it (for example Papirus, with the icon installed only
+  in the user's data directory) no longer show an empty item (#86).
+
+### Changed
+
+- The reproducible builder retries Ubuntu snapshot downloads, and CI and
+  releases reuse the builder image cached for the same recipe in the GitHub
+  container registry, so a snapshot-mirror outage no longer blocks every build.
+
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Devices that declare a keyboard, mouse or other input interface (HID, class
+  `03`) are marked with a keyboard icon in the device list, and **Details**
+  explains what they declare. Devices that combine HID with another function,
+  such as storage, the usual shape of a "BadUSB" attack, are called out.
+- Allowing such a device asks for confirmation, from the list or from a
+  notification; its notification no longer offers one-click
+  **Allow for this session**.
+- A how-to for recovering when USBGuard blocks the keyboard.
 - `AI_POLICY.md`: the project is written by AI and relies on its verification
   pipeline, not on trust; contributors are asked to disclose AI use.
-- Roadmap: 0.3.0 (marking devices that act as input devices) and 0.4.0
-  (devices plugged in while the session is locked) are planned.
+- Roadmap: 0.4.0 (devices plugged in while the session is locked) is planned.
 - Documentation points to the community AUR package, maintained by Rafael
   Dominiquini.
 
 ### Changed
 
+- The whole-application line-coverage gate is 90% (was 95%).
 - `packaging/arch/PKGBUILD` dependencies follow namcap and the AUR package:
   `libgcc` instead of the `gcc-libs` metapackage, plus `pango`, `dconf` and
   `hicolor-icon-theme`.
@@ -27,6 +101,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The D-Bus bridge how-to and the PKGBUILD warn before starting the bridge:
   its service starts the daemon, which blocks every USB device under an empty
   policy such as Arch's default.
+- The **Cancel** button of confirmation dialogs was not translated.
 
 ## [0.2.1] - 2026-11-27
 
@@ -236,7 +311,10 @@ The first release.
 - `docs/architecture.md`: `listRules` takes a label filter, not a query — `""` lists every rule,
   `"match"` would have listed none. Found by introspection before any code depended on it.
 
-[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/onyks-os/USBGuardGUI/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/onyks-os/USBGuardGUI/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/onyks-os/USBGuardGUI/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/onyks-os/USBGuardGUI/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/onyks-os/USBGuardGUI/compare/v0.1.1...v0.1.2
