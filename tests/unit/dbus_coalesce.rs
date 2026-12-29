@@ -132,3 +132,24 @@ fn empty_coalescer_has_no_budget_or_output() {
     assert!(!c.is_empty());
     assert_eq!(c.len(), 1);
 }
+
+#[test]
+fn a_batch_says_whether_its_target_is_the_policy_decision() {
+    let now = Instant::now();
+    let mut c = Coalescer::new();
+    // The decision came in a later window: the first batch has only the
+    // provisional presence target, and must say so.
+    c.push(presence(4, DeviceEvent::Insert, Target::Block), now);
+    let first = c.take();
+    assert_eq!(first[0].target, Some(Target::Block));
+    assert!(!first[0].policy_decided);
+    c.push(policy(4, Target::Allow), now);
+    let second = c.take();
+    assert_eq!(second[0].target, Some(Target::Allow));
+    assert!(second[0].policy_decided);
+    // A removal carries no decision, and a recycled id starts undecided.
+    c.push(policy(5, Target::Block), now);
+    c.push(presence(5, DeviceEvent::Remove, Target::Block), now);
+    c.push(presence(5, DeviceEvent::Insert, Target::Block), now);
+    assert!(!c.take()[0].policy_decided);
+}

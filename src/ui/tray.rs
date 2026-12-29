@@ -5,14 +5,14 @@
 //! background mode without an invisible icon. No second D-Bus stack is needed.
 
 use std::collections::HashMap;
-use std::sync::{Arc, LazyLock};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use async_channel::Sender;
 use futures_util::StreamExt;
-use gettextrs::gettext;
+use gettextrs::{gettext, ngettext};
 use gtk::{gdk_pixbuf, gio, glib};
 use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
 use zbus::{Connection, ObjectPath, OwnedVariant, Type, Variant, fdo};
 
 use super::i18n::fill;
@@ -22,6 +22,8 @@ use crate::runtime::runtime;
 const WATCHER: &str = "org.kde.StatusNotifierWatcher";
 const ITEM_PATH: &str = "/StatusNotifierItem";
 const MENU_PATH: &str = "/MenuBar";
+/// The menu item that names the devices waiting for a decision.
+const WAITING_ITEM: i32 = 4;
 type Properties = HashMap<String, OwnedVariant>;
 type Pixmaps = Vec<(i32, i32, Vec<u8>)>;
 type ToolTip = (String, Pixmaps, String, String);
@@ -95,19 +97,63 @@ fn argb32(pixbuf: &gdk_pixbuf::Pixbuf) -> (i32, i32, Vec<u8>) {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum TrayCommand {
     Show,
+    /// Open the device list on the first device waiting for a decision.
+    ShowWaiting,
     Quit,
+}
+
+/// What the icon reports: connected devices, those not allowed, and those
+/// that arrived during this run and still wait for a decision.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct Counts {
+    pub(super) total: usize,
+    pub(super) blocked: usize,
+    pub(super) waiting: usize,
 }
 
 struct State {
     commands: Sender<TrayCommand>,
-    counts: RwLock<(usize, usize)>,
+    counts: RwLock<Counts>,
+    /// The D-Bus menu layout revision, bumped when the waiting item changes.
+    revision: AtomicU32,
     show: String,
     quit: String,
+}
+
+/// "1 device waiting", for the menu item.
+fn waiting_label(waiting: usize) -> String {
+    let count = u32::try_from(waiting).unwrap_or(u32::MAX);
+    fill(
+        &ngettext("{count} device waiting", "{count} devices waiting", count),
+        &[("count", &waiting.to_string())],
+    )
 }
 
 impl State {
     fn command(&self, command: TrayCommand) {
         let _ = self.commands.try_send(command);
+    }
+
+    fn counts(&self) -> Counts {
+        // A poisoned lock still holds plain numbers: read them anyway.
+        *self
+            .counts
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The menu items under the root, in order: the waiting item first, and
+    /// only while something waits.
+    fn children(&self) -> Vec<i32> {
+        if self.counts().waiting > 0 {
+            vec![WAITING_ITEM, 1, 2, 3]
+        } else {
+            vec![1, 2, 3]
+        }
+    }
+
+    fn known(id: i32) -> bool {
+        (0..=WAITING_ITEM).contains(&id)
     }
 
     fn properties(&self, id: i32, requested: &[String]) -> fdo::Result<Properties> {
@@ -131,6 +177,13 @@ impl State {
             2 => {
                 properties.insert("type".into(), text("separator"));
             }
+            WAITING_ITEM => {
+                let waiting = self.counts().waiting;
+                properties.insert("label".into(), text(&waiting_label(waiting)));
+                properties.insert("enabled".into(), true.into());
+                properties.insert("visible".into(), (waiting > 0).into());
+                properties.insert("icon-name".into(), text("dialog-warning-symbolic"));
+            }
             _ => return Err(fdo::Error::InvalidArgs("Unknown menu item".into())),
         }
         if !requested.is_empty() {
@@ -140,12 +193,13 @@ impl State {
     }
 
     fn event(&self, id: i32, event: &str) -> fdo::Result<()> {
-        if !(0..=3).contains(&id) {
+        if !Self::known(id) {
             return Err(fdo::Error::InvalidArgs("Unknown menu item".into()));
         }
         if event == "clicked" {
             match id {
                 1 => self.command(TrayCommand::Show),
+                WAITING_ITEM => self.command(TrayCommand::ShowWaiting),
                 3 => self.command(TrayCommand::Quit),
                 _ => (),
             }
@@ -162,7 +216,13 @@ struct Item(Arc<State>);
 impl Item {
     fn activate(&self, x: i32, y: i32) {
         let _ = (x, y);
-        self.0.command(TrayCommand::Show);
+        // While a device waits, the click goes to it, as the attention
+        // state invites.
+        self.0.command(if self.0.counts().waiting > 0 {
+            TrayCommand::ShowWaiting
+        } else {
+            TrayCommand::Show
+        });
     }
     fn secondary_activate(&self, x: i32, y: i32) {
         let _ = (x, y);
@@ -195,7 +255,11 @@ impl Item {
     }
     #[zbus(property)]
     fn status(&self) -> &'static str {
-        "Active"
+        if self.0.counts().waiting > 0 {
+            "NeedsAttention"
+        } else {
+            "Active"
+        }
     }
     #[zbus(property)]
     fn window_id(&self) -> i32 {
@@ -225,13 +289,15 @@ impl Item {
     fn overlay_icon_pixmap(&self) -> Pixmaps {
         Vec::new()
     }
+    /// The application icon: hosts that draw the attention icon instead of
+    /// the normal one must not show an empty slot.
     #[zbus(property)]
-    fn attention_icon_name(&self) -> &'static str {
-        ""
+    fn attention_icon_name(&self) -> String {
+        ICON_NAME.clone()
     }
     #[zbus(property)]
     fn attention_icon_pixmap(&self) -> Pixmaps {
-        Vec::new()
+        ICON_PIXMAPS.clone()
     }
     #[zbus(property)]
     fn attention_movie_name(&self) -> &'static str {
@@ -242,23 +308,36 @@ impl Item {
         ObjectPath::from_static_str_unchecked(MENU_PATH)
     }
     #[zbus(property)]
-    async fn tool_tip(&self) -> ToolTip {
-        let (total, blocked) = *self.0.counts.read().await;
-        (
-            self.icon_name(),
-            Vec::new(),
-            APP_NAME.into(),
-            fill(
-                &gettext("{total} USB devices, {blocked} not authorized"),
-                &[
-                    ("total", &total.to_string()),
-                    ("blocked", &blocked.to_string()),
-                ],
-            ),
-        )
+    fn tool_tip(&self) -> ToolTip {
+        let counts = self.0.counts();
+        let mut text = fill(
+            &gettext("{total} USB devices, {blocked} not authorized"),
+            &[
+                ("total", &counts.total.to_string()),
+                ("blocked", &counts.blocked.to_string()),
+            ],
+        );
+        if counts.waiting > 0 {
+            let waiting = u32::try_from(counts.waiting).unwrap_or(u32::MAX);
+            text.push('\n');
+            text.push_str(&fill(
+                &ngettext(
+                    "{count} device waiting for a decision",
+                    "{count} devices waiting for a decision",
+                    waiting,
+                ),
+                &[("count", &counts.waiting.to_string())],
+            ));
+        }
+        (self.icon_name(), Vec::new(), APP_NAME.into(), text)
     }
     #[zbus(signal)]
     async fn new_tool_tip(emitter: &zbus::object_server::SignalEmitter<'_>) -> zbus::Result<()>;
+    #[zbus(signal)]
+    async fn new_status(
+        emitter: &zbus::object_server::SignalEmitter<'_>,
+        status: &str,
+    ) -> zbus::Result<()>;
 }
 
 #[derive(Debug, Serialize, Deserialize, Type)]
@@ -283,7 +362,7 @@ impl Menu {
         let properties = self.0.properties(parent_id, &property_names)?;
         let mut children = Vec::new();
         if parent_id == 0 && recursion_depth != 0 {
-            for id in 1..=3 {
+            for id in self.0.children() {
                 let child = Layout {
                     id,
                     properties: self.0.properties(id, &property_names)?,
@@ -300,7 +379,7 @@ impl Menu {
             }
         }
         Ok((
-            1,
+            self.0.revision.load(Ordering::Relaxed),
             Layout {
                 id: parent_id,
                 properties,
@@ -314,7 +393,9 @@ impl Menu {
         property_names: Vec<String>,
     ) -> Vec<(i32, Properties)> {
         let ids = if ids.is_empty() {
-            vec![0, 1, 2, 3]
+            let mut all = vec![0];
+            all.extend(self.0.children());
+            all
         } else {
             ids
         };
@@ -355,7 +436,7 @@ impl Menu {
     fn about_to_show_group(&self, ids: Vec<i32>) -> (Vec<i32>, Vec<i32>) {
         (
             Vec::new(),
-            ids.into_iter().filter(|id| !(0..=3).contains(id)).collect(),
+            ids.into_iter().filter(|id| !State::known(*id)).collect(),
         )
     }
     #[zbus(property)]
@@ -374,6 +455,12 @@ impl Menu {
     fn icon_theme_path(&self) -> Vec<String> {
         Vec::new()
     }
+    #[zbus(signal)]
+    async fn layout_updated(
+        emitter: &zbus::object_server::SignalEmitter<'_>,
+        revision: u32,
+        parent: i32,
+    ) -> zbus::Result<()>;
 }
 
 /// Owns the tray connection and the state behind its exported interfaces.
@@ -410,7 +497,8 @@ async fn register(
     }
     let state = Arc::new(State {
         commands,
-        counts: RwLock::new((0, 0)),
+        counts: RwLock::default(),
+        revision: AtomicU32::new(1),
         show: fill(&gettext("Show {app}"), &[("app", APP_NAME)]),
         quit: gettext("Quit"),
     });
@@ -471,8 +559,15 @@ pub(super) fn start(commands: Sender<TrayCommand>, reply: Sender<TrayResult>) {
     });
 }
 
-async fn update_counts(handle: &TrayHandle, total: usize, blocked: usize) -> zbus::Result<()> {
-    *handle.state.counts.write().await = (total, blocked);
+async fn update_counts(handle: &TrayHandle, counts: Counts) -> zbus::Result<()> {
+    let previous = {
+        let mut stored = handle
+            .state
+            .counts
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        std::mem::replace(&mut *stored, counts)
+    };
     let emitter = zbus::object_server::SignalEmitter::new(&handle.connection, ITEM_PATH)?;
     Item::new_tool_tip(&emitter).await?;
     let item = handle
@@ -480,14 +575,26 @@ async fn update_counts(handle: &TrayHandle, total: usize, blocked: usize) -> zbu
         .object_server()
         .interface::<_, Item>(ITEM_PATH)
         .await?;
-    item.get().await.tool_tip_changed(&emitter).await
+    item.get().await.tool_tip_changed(&emitter).await?;
+    if (previous.waiting > 0) != (counts.waiting > 0) {
+        let status = item.get().await.status();
+        Item::new_status(&emitter, status).await?;
+        item.get().await.status_changed(&emitter).await?;
+    }
+    if previous.waiting != counts.waiting {
+        // The waiting item appeared, left or changed its label.
+        let revision = handle.state.revision.fetch_add(1, Ordering::Relaxed) + 1;
+        let menu = zbus::object_server::SignalEmitter::new(&handle.connection, MENU_PATH)?;
+        Menu::layout_updated(&menu, revision, 0).await?;
+    }
+    Ok(())
 }
 
-/// Updates the tooltip counts and notifies the watcher.
-pub(super) fn update(handle: &TrayHandle, total: usize, blocked: usize) {
+/// Updates the tooltip, status and menu, and notifies the watcher.
+pub(super) fn update(handle: &TrayHandle, counts: Counts) {
     let handle = handle.clone();
     runtime().spawn(async move {
-        let _ = update_counts(&handle, total, blocked).await;
+        let _ = update_counts(&handle, counts).await;
     });
 }
 

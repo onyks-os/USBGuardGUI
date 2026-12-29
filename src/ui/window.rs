@@ -16,10 +16,11 @@ use super::config::Config;
 use super::device_view::{DeviceAction, DeviceView, ModifyBlock, input_warning};
 use super::history::{self, History};
 use super::i18n::{self, fill};
-use super::notify::Notifier;
+use super::notify::{Notifier, identity};
 use super::policy_view::{PolicyAction, PolicyView};
 use super::rule_dialog::{self, NewRule};
 use super::tray::{self, TrayCommand, TrayHandle, TrayResult};
+use super::waiting::Waiting;
 use super::{diagnostic_dialog, preferences, reload_devices, reload_parameters, reload_rules};
 use crate::dbus::Client;
 use crate::dbus::commands::{self, NO_AGENT_HINT_AFTER, PendingOperation, WAITING_NOTICE_AFTER};
@@ -97,7 +98,19 @@ struct State {
     locked: Option<bool>,
     /// Devices that arrived while locked, announced once at unlock.
     arrived_while_locked: Vec<DeviceId>,
+    /// Devices announced during this run that still wait for a decision,
+    /// shown by the status icon (#104).
+    waiting: Waiting,
+    /// Devices inserted whose target is still the provisional one of the
+    /// presence signal (§2.4.5), with their identity: announced once the
+    /// daemon's policy decision says they are not allowed, or after
+    /// `POLICY_GRACE` if no decision comes.
+    undecided: Vec<(DeviceId, String)>,
 }
+
+/// How long an insertion may wait for the daemon's policy decision before it
+/// is announced on its provisional target anyway.
+const POLICY_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
 
 struct Inner {
     window: adw::ApplicationWindow,
@@ -258,6 +271,8 @@ impl MainWindow {
                 ops: HashMap::new(),
                 locked: None,
                 arrived_while_locked: Vec::new(),
+                waiting: Waiting::default(),
+                undecided: Vec::new(),
             }),
             ui_tx,
             app: app.clone(),
@@ -354,6 +369,16 @@ impl MainWindow {
     pub(super) fn show_devices(&self) {
         self.0.stack.set_visible_child_name("devices");
         self.present();
+    }
+
+    /// Opens the device list on the device that has waited longest: the
+    /// status icon's answer when something needs attention.
+    pub(super) fn show_waiting(&self) {
+        self.show_devices();
+        let first = self.0.state.borrow().waiting.first();
+        if let Some(id) = first {
+            self.0.devices.scroll_to(id);
+        }
     }
 
     /// Starts without a window (`--background`), kept alive by a hold.
@@ -509,36 +534,105 @@ impl MainWindow {
 
     fn refresh_devices(&self) {
         let sorted = self.0.state.borrow().devices.sorted();
-        if let Some(handle) = self.0.tray.borrow().as_ref() {
-            let blocked = sorted.iter().filter(|d| d.target != Target::Allow).count();
-            tray::update(handle, sorted.len(), blocked);
-        }
+        self.0.state.borrow_mut().waiting.retain_current(&sorted);
+        self.update_tray(&sorted);
         self.0.devices.set_devices(sorted);
     }
 
+    fn update_tray(&self, sorted: &[Device]) {
+        if let Some(handle) = self.0.tray.borrow().as_ref() {
+            tray::update(
+                handle,
+                tray::Counts {
+                    total: sorted.len(),
+                    blocked: sorted.iter().filter(|d| d.target != Target::Allow).count(),
+                    waiting: self.0.state.borrow().waiting.len(),
+                },
+            );
+        }
+    }
+
     /// Announces devices that appeared since `before` and are not authorized
-    /// (§9.5): a notification, or a toast when the window is in front.
-    fn announce_new(&self, before: &[DeviceId]) {
-        if !self.0.config.notify_inserted() {
+    /// (§9.5). `decided`: the devices whose target in this batch is the
+    /// daemon's policy decision; `None` for a snapshot, whose targets are all
+    /// final. A device inserted with only the presence signal's provisional
+    /// target, which is *block* even for a device a permanent rule allows,
+    /// waits for that decision: otherwise a re-plugged dongle that a
+    /// permanent rule allows was announced as not authorized.
+    fn announce_new(&self, before: &[DeviceId], decided: Option<&[DeviceId]>) {
+        let is_decided = |id: DeviceId| decided.is_none_or(|ids| ids.contains(&id));
+        let new = {
+            let mut state = self.0.state.borrow_mut();
+            let devices = state.devices.sorted();
+            // Deferred insertions whose decision has now arrived.
+            let mut ready: Vec<DeviceId> = Vec::new();
+            state.undecided.retain(|(id, expected)| {
+                let current = devices.iter().find(|d| d.id == *id);
+                if current.is_none_or(|d| identity(d) != *expected) {
+                    return false;
+                }
+                if is_decided(*id) {
+                    ready.push(*id);
+                    return false;
+                }
+                true
+            });
+            let mut new = Vec::new();
+            for device in devices {
+                if before.contains(&device.id) && !ready.contains(&device.id) {
+                    continue;
+                }
+                if !is_decided(device.id) {
+                    state.undecided.push((device.id, identity(&device)));
+                    self.schedule_undecided(device.id);
+                } else if device.target != Target::Allow {
+                    new.push(device);
+                }
+            }
+            new
+        };
+        self.announce(&new);
+    }
+
+    /// No policy decision came for `id` within `POLICY_GRACE`: announce it on
+    /// what the daemon reports, if it is still the same, unallowed device.
+    fn schedule_undecided(&self, id: DeviceId) {
+        let weak = Rc::downgrade(&self.0);
+        glib::timeout_add_local_once(POLICY_GRACE, move || {
+            let Some(inner) = weak.upgrade() else { return };
+            let this = MainWindow(inner);
+            let new = {
+                let mut state = this.0.state.borrow_mut();
+                let Some(position) = state.undecided.iter().position(|(u, _)| *u == id) else {
+                    return;
+                };
+                let (_, expected) = state.undecided.remove(position);
+                state
+                    .devices
+                    .sorted()
+                    .into_iter()
+                    .filter(|d| d.id == id && d.target != Target::Allow && identity(d) == expected)
+                    .collect::<Vec<_>>()
+            };
+            this.announce(&new);
+        });
+    }
+
+    /// A notification, or a toast when the window is in front, for devices
+    /// that just arrived and are not authorized.
+    fn announce(&self, new: &[Device]) {
+        if new.is_empty() || !self.0.config.notify_inserted() {
             return;
         }
-        let new: Vec<Device> = self
-            .0
-            .state
-            .borrow()
-            .devices
-            .sorted()
-            .into_iter()
-            .filter(|d| !before.contains(&d.id) && d.target != Target::Allow)
-            .collect();
-        if new.is_empty() {
-            return;
-        }
+        // Whatever happens to the announcement (a muted or dismissed
+        // notification, a missed toast), the status icon keeps saying it.
+        self.0.state.borrow_mut().waiting.add(new);
+        self.update_tray(&self.0.state.borrow().devices.sorted());
         // Nobody can answer while the session is locked, and the lock screen
         // is no place for an action button: hold them until unlock.
         if self.0.state.borrow().locked == Some(true) {
             let mut state = self.0.state.borrow_mut();
-            for device in &new {
+            for device in new {
                 if !state.arrived_while_locked.contains(&device.id) {
                     state.arrived_while_locked.push(device.id);
                 }
@@ -546,7 +640,7 @@ impl MainWindow {
             return;
         }
         if self.0.window.is_visible() && self.0.window.is_active() {
-            let text = if let [only] = new.as_slice() {
+            let text = if let [only] = new {
                 match only
                     .attrs
                     .name
@@ -575,7 +669,7 @@ impl MainWindow {
         } else {
             self.0
                 .notifier
-                .announce(&new, false, self.0.config.notify_offer_permanent());
+                .announce(new, false, self.0.config.notify_offer_permanent());
         }
     }
 
@@ -987,7 +1081,13 @@ impl MainWindow {
                 },
                 result,
             ) => {
-                self.0.state.borrow_mut().devices.set_pending(id, None);
+                {
+                    let mut state = self.0.state.borrow_mut();
+                    state.devices.set_pending(id, None);
+                    if result.is_ok() {
+                        state.waiting.decided(id);
+                    }
+                }
                 self.refresh_devices();
                 match result {
                     Ok(_) => {
@@ -1145,7 +1245,7 @@ impl MainWindow {
                         record_device_diff(history, &before, &after, locked);
                     });
                     let before_ids: Vec<_> = before.iter().map(|device| device.id).collect();
-                    self.announce_new(&before_ids);
+                    self.announce_new(&before_ids, None);
                 }
                 self.0.devices.set_stale(false);
                 if self.unreachable_reported() {
@@ -1178,7 +1278,12 @@ impl MainWindow {
                     record_device_target_changes(history, &before, &after);
                 });
                 let before_ids: Vec<_> = before.iter().map(|device| device.id).collect();
-                self.announce_new(&before_ids);
+                let decided: Vec<_> = batch
+                    .iter()
+                    .filter(|delta| delta.policy_decided)
+                    .map(|delta| delta.id)
+                    .collect();
+                self.announce_new(&before_ids, Some(&decided));
             }
             UiEvent::RuleSnapshot(rules) => self.0.policy.set_rules(rules),
             UiEvent::RuleSnapshotFailed(err) => {

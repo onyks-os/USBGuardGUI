@@ -219,6 +219,8 @@ fn leading_target(text: &str) -> Target {
 
 /// The aggregate produced by one coalescing window for one device (§5.4).
 #[derive(Debug, Clone, PartialEq, Eq)]
+// Each flag is an independent fact observed in one window, not a state.
+#[allow(clippy::struct_excessive_bools)]
 pub struct DeviceDelta {
     /// Which device.
     pub id: DeviceId,
@@ -230,6 +232,10 @@ pub struct DeviceDelta {
     pub observed_remove: bool,
     /// The latest known target, if any event carried one.
     pub target: Option<Target>,
+    /// A policy event (`DevicePolicyApplied` or `DevicePolicyChanged`) set
+    /// `target`: it is the daemon's decision, not the provisional target a
+    /// presence event carries (§2.4.5).
+    pub policy_decided: bool,
     /// The latest rule text, if any event carried one.
     pub rule_text: Option<String>,
     /// Accumulated attributes; later keys win.

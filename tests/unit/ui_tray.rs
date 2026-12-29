@@ -186,18 +186,26 @@ async fn native_and_sandbox_registration_export_compatible_interfaces() {
             let centre = (side / 2 * side + side / 2) * 4;
             assert_eq!(argb[centre], u8::MAX, "the shield is opaque");
         }
-        for property in ["OverlayIconPixmap", "AttentionIconPixmap"] {
+        // The attention icon is the application icon: never an empty slot.
+        assert_eq!(
+            item.get_property::<Pixmaps>("AttentionIconPixmap")
+                .await
+                .unwrap(),
+            pixmaps
+        );
+        assert_eq!(
+            item.get_property::<String>("AttentionIconName")
+                .await
+                .unwrap(),
+            *ICON_NAME
+        );
+        for property in ["OverlayIconPixmap"] {
             assert_eq!(
                 item.get_property::<Pixmaps>(property).await.unwrap(),
                 [] as [(i32, i32, std::vec::Vec<u8>); 0]
             );
         }
-        for property in [
-            "IconThemePath",
-            "OverlayIconName",
-            "AttentionIconName",
-            "AttentionMovieName",
-        ] {
+        for property in ["IconThemePath", "OverlayIconName", "AttentionMovieName"] {
             assert_eq!(item.get_property::<String>(property).await.unwrap(), "");
         }
         assert_eq!(item.get_property::<i32>("WindowId").await.unwrap(), 0);
@@ -213,7 +221,16 @@ async fn native_and_sandbox_registration_export_compatible_interfaces() {
             .receive_signal("PropertiesChanged")
             .await
             .unwrap();
-        update_counts(&handle, 4, 2).await.unwrap();
+        update_counts(
+            &handle,
+            Counts {
+                total: 4,
+                blocked: 2,
+                waiting: 0,
+            },
+        )
+        .await
+        .unwrap();
         tokio::time::timeout(Duration::from_secs(2), changed.next())
             .await
             .unwrap()
@@ -461,4 +478,121 @@ fn only_recolouring_desktops_get_the_symbolic_icon() {
     ] {
         assert_eq!(icon_name_for(desktop), APP_ID, "{desktop:?}");
     }
+}
+
+#[tokio::test]
+async fn waiting_devices_raise_attention_status_tooltip_and_menu_item() {
+    let bus = Bus::new();
+    let (_watcher, registrations) = watcher(&bus, true, false).await;
+    let (commands, receiver) = async_channel::bounded(8);
+    let handle = register(bus.connect().await, commands, false)
+        .await
+        .unwrap();
+    let service = registrations.lock().unwrap()[0].clone();
+    let observer = bus.connect().await;
+    let item = proxy(&observer, &service, ITEM_PATH, "org.kde.StatusNotifierItem").await;
+    let menu = proxy(&observer, &service, MENU_PATH, "com.canonical.dbusmenu").await;
+    let mut new_status = item.receive_signal("NewStatus").await.unwrap();
+    let mut layout_updated = menu.receive_signal("LayoutUpdated").await.unwrap();
+    let counts = |waiting| Counts {
+        total: 3,
+        blocked: 2,
+        waiting,
+    };
+
+    update_counts(&handle, counts(2)).await.unwrap();
+    let signal = tokio::time::timeout(Duration::from_secs(2), new_status.next())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        signal.body().deserialize::<String>().unwrap(),
+        "NeedsAttention"
+    );
+    let signal = tokio::time::timeout(Duration::from_secs(2), layout_updated.next())
+        .await
+        .unwrap()
+        .unwrap();
+    let (revision, parent): (u32, i32) = signal.body().deserialize().unwrap();
+    assert_eq!((revision, parent), (2, 0));
+    assert_eq!(
+        item.get_property::<String>("Status").await.unwrap(),
+        "NeedsAttention"
+    );
+    let tooltip: ToolTip = item.get_property("ToolTip").await.unwrap();
+    assert_eq!(tooltip.3.lines().count(), 2);
+    assert!(tooltip.3.lines().nth(1).unwrap().contains('2'));
+
+    // The waiting item comes first and opens the waiting device.
+    let (revision, layout): (u32, Layout) = menu
+        .call("GetLayout", &(0_i32, -1_i32, vec!["label", "visible"]))
+        .await
+        .unwrap();
+    assert_eq!(revision, 2);
+    let ids: Vec<i32> = layout
+        .children
+        .into_iter()
+        .map(|child| {
+            let (id, _, _): (i32, Properties, Vec<OwnedVariant>) = child.try_into().unwrap();
+            id
+        })
+        .collect();
+    assert_eq!(ids, [WAITING_ITEM, 1, 2, 3]);
+    let label: OwnedVariant = menu
+        .call("GetProperty", &(WAITING_ITEM, "label"))
+        .await
+        .unwrap();
+    assert!(String::try_from(label).unwrap().contains('2'));
+    let all: Vec<(i32, Properties)> = menu
+        .call(
+            "GetGroupProperties",
+            &(Vec::<i32>::new(), Vec::<String>::new()),
+        )
+        .await
+        .unwrap();
+    assert_eq!(all.len(), 5);
+    menu.call::<_, _, ()>(
+        "Event",
+        &(WAITING_ITEM, "clicked", OwnedVariant::from(0_i32), 0_u32),
+    )
+    .await
+    .unwrap();
+    assert_eq!(receiver.recv().await.unwrap(), TrayCommand::ShowWaiting);
+    item.call::<_, _, ()>("Activate", &(0_i32, 0_i32))
+        .await
+        .unwrap();
+    assert_eq!(receiver.recv().await.unwrap(), TrayCommand::ShowWaiting);
+
+    // A count change relabels the item without a second NewStatus.
+    update_counts(&handle, counts(1)).await.unwrap();
+    let signal = tokio::time::timeout(Duration::from_secs(2), layout_updated.next())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(signal.body().deserialize::<(u32, i32)>().unwrap(), (3, 0));
+
+    // Nothing waits: back to Active, the item leaves, a click just shows.
+    update_counts(&handle, counts(0)).await.unwrap();
+    let signal = tokio::time::timeout(Duration::from_secs(2), new_status.next())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(signal.body().deserialize::<String>().unwrap(), "Active");
+    let (revision, layout): (u32, Layout) = menu
+        .call("GetLayout", &(0_i32, -1_i32, Vec::<String>::new()))
+        .await
+        .unwrap();
+    assert_eq!((revision, layout.children.len()), (4, 3));
+    let visible: OwnedVariant = menu
+        .call("GetProperty", &(WAITING_ITEM, "visible"))
+        .await
+        .unwrap();
+    assert!(!bool::try_from(visible).unwrap());
+    let tooltip: ToolTip = item.get_property("ToolTip").await.unwrap();
+    assert_eq!(tooltip.3.lines().count(), 1);
+    item.call::<_, _, ()>("Activate", &(0_i32, 0_i32))
+        .await
+        .unwrap();
+    assert_eq!(receiver.recv().await.unwrap(), TrayCommand::Show);
+    handle.connection.close().await.unwrap();
 }
