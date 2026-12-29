@@ -717,3 +717,34 @@ cached builder image described above.
 | --- | --- | --- |
 | 0.3.0 | `2e5ab588df2484c1fdd4870082d44bd279c5e5284aab9c8c32baffad6e0e5d8c` | `cb633e64761a391605cbe091bddc18063e492b065cdc7e986ca5af310483c6cd` |
 | 0.4.0 | `13bbd0021e33303d532a39ccaa72a1c5238a37f4dde484fb6f8c90dc727179e9` | `fedad93260ad312a74663fed04c3390839bbf108a52ad622892b250ca26d9860` |
+
+## Stable 0.4.1 release verification (2026-12-29)
+
+[0.4.1](https://github.com/onyks-os/USBGuardGUI/releases/tag/v0.4.1) is published
+and available on [crates.io](https://crates.io/crates/usbguard-gui/0.4.1).
+
+- `v0.4.1-rc.1` and `v0.4.1` target `8eb98232` (*chore: prepare 0.4.1*, #106).
+  [Integrated CI](https://github.com/onyks-os/USBGuardGUI/actions/runs/52528581023),
+  [candidate](https://github.com/onyks-os/USBGuardGUI/actions/runs/52528606090) and
+  [stable](https://github.com/onyks-os/USBGuardGUI/actions/runs/52530929602) releases
+  completed successfully, including crate publication for the stable tag.
+- The GNOME 50 runtime was pinned before tagging to the newest commit Flathub served,
+  `c82961acd1b26075a73bb98ccffcbee2f6d7ce52bbd0888bdf616b0b073e06a0` (2026-12-16).
+- Local verification checked 13 artifact checksums and 14 Sigstore signatures for
+  the candidate and the stable release, each against its own `release.yml@refs/tags/…`
+  identity. Binary, RPM, DEB, Arch package, Flatpak and crate are byte-identical to
+  the candidate artifacts. Only metadata differs: the SBOM, and the builder image
+  recorded in `reproducible-build.json` (built for the candidate, reused from the
+  GHCR cache for the stable release). The crate's SHA256 equals the checksum
+  crates.io reports.
+- The RPM installs the `fr`, `it` and `pt_BR` catalogues.
+- Application line coverage, GUI included, against the >=90% gate: **5702/5854
+  (97.4035%)** on `main` at the tagged commit.
+- Scope: no installed-package acceptance run in a disposable guest and no session on
+  GNOME or KDE Plasma were repeated. The tray attention state and the deferred insert
+  announcement are covered by the CI unit and GUI suites (xvfb, private D-Bus with a
+  fake tray watcher), not by a real desktop or a physical device.
+
+| Release | RPM SHA256 | Bare binary SHA256 |
+| --- | --- | --- |
+| 0.4.1 | `1c4bc5c9b983811404737b896a717b6f37931d947b052fdeae4c3a83fc1374f3` | `ad39a4fa69984b8e609a7b80552c085669021c072e2e131e1a7fa5bbec4585b2` |
